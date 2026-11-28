@@ -8,7 +8,7 @@
 ## 依赖
 
 ```bash
-sudo apt install qml-module-org-kde-notifications
+sudo apt install qml6-module-org-kde-notifications
 ```
 
 Karousel 还依赖 QtQuick 6、`org.kde.kwin` QML 模块；Ubuntu 26.04 / Plasma 6.6 已满足。

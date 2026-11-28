@@ -211,9 +211,9 @@ if ((DO_KAROUSEL)); then
     say "未找到 Karousel 包，跳过。"
   elif ! command -v kpackagetool6 >/dev/null 2>&1; then
     say "找不到 kpackagetool6，跳过 Karousel。"
-  elif ! dpkg -s qml-module-org-kde-notifications >/dev/null 2>&1; then
-    say "Karousel 需要 qml-module-org-kde-notifications；请先运行："
-    say "  sudo apt install qml-module-org-kde-notifications"
+  elif ! dpkg -s qml6-module-org-kde-notifications >/dev/null 2>&1; then
+    say "Karousel 需要 qml6-module-org-kde-notifications；请先运行："
+    say "  sudo apt install qml6-module-org-kde-notifications"
     say "安装后重跑本脚本即可。"
   else
     backup_copy "$HOME/.config/kwinrc"
@@ -292,5 +292,5 @@ fi
 say ""
 say "完成。需要你自己执行/重启的部分："
 say "  - 重启 Konsole / Yakuake / Zen；fcitx5 -r；KWin 重启或注销后 Karousel 生效"
-say "  - 如果还没装：sudo apt install starship yakuake qml-module-org-kde-notifications"
+say "  - 如果还没装：sudo apt install starship yakuake qml6-module-org-kde-notifications"
 say "  - 回滚：./install.sh --restore $BACKUP_ROOT"

@@ -197,10 +197,10 @@ ricing/
 
 已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`。
 
-它依赖 `qml-module-org-kde-notifications`，需要你自己安装：
+它依赖 `qml6-module-org-kde-notifications`，需要你自己安装：
 
 ```bash
-sudo apt install qml-module-org-kde-notifications
+sudo apt install qml6-module-org-kde-notifications
 ./install.sh --no-kde --no-konsole --no-yakuake --no-rime --no-zen --no-starship
 ```
 
