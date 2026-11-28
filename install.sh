@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 只做用户级安装：不调用 sudo，不重启任何图形程序。
 # 用法：./install.sh [--dry-run] [--restore <backup>] [--no-kde] [--no-konsole]
-#                    [--no-yakuake] [--no-rime] [--no-zen] [--no-starship]
+#                    [--no-yakuake] [--no-rime] [--no-zen] [--no-starship] [--no-karousel]
 set -euo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,6 +13,7 @@ DO_YAKUAKE=1
 DO_RIME=1
 DO_ZEN=1
 DO_STARSHIP=1
+DO_KAROUSEL=1
 BACKUP_ROOT=""
 
 usage() {
@@ -142,6 +143,7 @@ while (($#)); do
     --no-rime) DO_RIME=0 ;;
     --no-zen) DO_ZEN=0 ;;
     --no-starship) DO_STARSHIP=0 ;;
+    --no-karousel) DO_KAROUSEL=0 ;;
     -h|--help) usage; exit 0 ;;
     *) say "未知参数：$1"; usage; exit 1 ;;
   esac
@@ -200,6 +202,27 @@ if ((DO_KDE)); then
     kwrite --file "$HOME/.config/kdeglobals" --group General --key ColorScheme CatppuccinFrappeBlue
   fi
   say "KDE 配色已设置为 Catppuccin Frappe Blue（Breeze 窗口装饰/图标保持不变）。"
+fi
+
+# --- Karousel（KWin 滚动平铺） ---------------------------------------------
+if ((DO_KAROUSEL)); then
+  karousel_pkg="$REPO_ROOT/ricing/kwin/karousel/package"
+  if [[ ! -d $karousel_pkg ]]; then
+    say "未找到 Karousel 包，跳过。"
+  elif ! command -v kpackagetool6 >/dev/null 2>&1; then
+    say "找不到 kpackagetool6，跳过 Karousel。"
+  elif ! dpkg -s qml-module-org-kde-notifications >/dev/null 2>&1; then
+    say "Karousel 需要 qml-module-org-kde-notifications；请先运行："
+    say "  sudo apt install qml-module-org-kde-notifications"
+    say "安装后重跑本脚本即可。"
+  else
+    backup_copy "$HOME/.config/kwinrc"
+    if ! run kpackagetool6 --type=KWin/Script --upgrade="$karousel_pkg"; then
+      run kpackagetool6 --type=KWin/Script --install="$karousel_pkg"
+    fi
+    kwrite --file "$HOME/.config/kwinrc" --group Plugins --key karouselEnabled true
+    say "Karousel 已安装并启用；重启 KWin 或注销后生效。"
+  fi
 fi
 
 # --- Konsole ---------------------------------------------------------------
@@ -268,6 +291,6 @@ fi
 
 say ""
 say "完成。需要你自己执行/重启的部分："
-say "  - 重启 Konsole / Yakuake / Zen / fcitx5（fcitx5 -r）"
-say "  - 如果还没装：sudo apt install starship yakuake"
+say "  - 重启 Konsole / Yakuake / Zen；fcitx5 -r；KWin 重启或注销后 Karousel 生效"
+say "  - 如果还没装：sudo apt install starship yakuake qml-module-org-kde-notifications"
 say "  - 回滚：./install.sh --restore $BACKUP_ROOT"

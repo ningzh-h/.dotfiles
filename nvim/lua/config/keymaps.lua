@@ -14,6 +14,14 @@ map("v", "<S-Tab>", "<gv", opts)
 -- 搜索高亮关闭
 map("n", "<leader>/", ":nohlsearch<CR>", opts)
 
+-- 快捷键速查
+map("n", "<leader>?", function()
+  require("config.cheatsheet").open()
+end, { desc = "快捷键速查" })
+vim.api.nvim_create_user_command("Cheatsheet", function()
+  require("config.cheatsheet").open()
+end, {})
+
 -- ; 进入命令行
 map("n", ";", ":", opts)
 

@@ -51,6 +51,7 @@ npm install -g tree-sitter-cli@0.25.10
 ./install.sh --no-rime       # 不装 fcitx5/Rime 皮肤
 ./install.sh --no-zen        # 不装 Zen 主题
 ./install.sh --no-starship   # 不装 Starship 配置
+./install.sh --no-karousel    # 不装 KWin 平铺
 ```
 
 需要你手动执行的系统级步骤：
@@ -88,23 +89,25 @@ Mason 里装 README 列出的 9 个服务器。当前机器已经装好，不需
 nvim/
 ├── init.lua
 └── lua/
-    ├── config/{options,keymaps,autocmds,lazy,lsp}.lua
+    ├── config/{options,keymaps,autocmds,lazy,lsp,cheatsheet}.lua
     └── plugins/{colorscheme,ui,filetree,telescope,treesitter,
-                 lsp,completion,git,markdown,csv}.lua
+                 lsp,completion,git,markdown,csv,editing}.lua
 ```
 
-### 插件（19 个仓库）
+### 插件（22 个仓库）
 
 - 基础：lazy.nvim、catppuccin
 - 界面：lualine、bufferline、indent-blankline、dashboard-nvim、nvim-web-devicons
 - 文件/搜索：nvim-tree、telescope + plenary
 - 语言：nvim-treesitter（`master`，兼容 Nvim 0.11）、nvim-lspconfig、mason.nvim、mason-lspconfig
 - 补全：blink.cmp（1.x）+ friendly-snippets
+- 编辑手感：nvim-autopairs（自动补括号）、rainbow-delimiters.nvim（嵌套括号着色）、nvim-surround（ys/cs/ds 包一层/改包围/拆包围）
 - Git：gitsigns.nvim
 - Markdown：render-markdown.nvim
 - CSV：rainbow_csv
+- 快捷键速查：`nvim/lua/config/cheatsheet.lua`，`<Space>?` 打开浮窗；原生 `matchparen` 已启用
 
-刻意没有装：nvim-cmp 全家桶、noice/nui/notify、autopairs、colorizer、fzf-lua、fugitive、conform。Zed 已经覆盖了重型项目开发，这里不重复造一套 IDE。
+刻意没有装：nvim-cmp 全家桶、noice/nui/notify、colorizer、fzf-lua、fugitive、conform。Zed 已经覆盖了重型项目开发，这里不重复造一套 IDE。
 
 ### 语言支持
 
@@ -141,7 +144,10 @@ leader 是空格。
 | `<Space>hp/hs/hr/hb` | 预览/暂存/重置/行 blame |
 | `gd` `gI` `gr` `K` | 定义/实现/引用/悬浮文档 |
 | `<Space>ca/rn/cd` | 代码操作/重命名/行诊断 |
+| `<Space>?` | 打开快捷键速查浮窗（`q`/Esc 关闭） |
 | `<Space>mp` / `<Space>mP` | Markdown 渲染开关 / 侧边预览 |
+| `ys` / `cs` / `ds` | 添加 / 修改 / 删除包围（nvim-surround） |
+| `%` | 跳转匹配括号（原生 matchparen 高亮） |
 
 ### 外观
 
@@ -160,7 +166,8 @@ leader 是空格。
 
 单文件 `vim/.vimrc`，零插件：
 
-- 保留原大配置的 UI/编辑习惯：行号、相对行号、搜索高亮、`showmatch`、`backspace`、持久撤销、`desert` 配色
+- 保留原大配置的 UI/编辑习惯：行号、相对行号、搜索高亮、`showmatch`、`backspace`、持久撤销
+- 配色换成 Catppuccin Frappé（`vim/colors/catppuccin_frappe.vim`，MIT，来源见该目录 README）；Vim 仍然是零插件，只是多了一个单文件 colorscheme
 - 保留你熟悉的 only_keymap 键位：`;`、`jk`、`H/L`、`Ctrl-h/j/k/l`、`Ctrl-e/y`、`Ctrl-z`、`U`、`<Space>j`、插入 `Ctrl-o` 等
 - 删除 NERDTree、coc、ale、lightline、easymotion、goyo、limelight、vimtex、markdown 插件配置，以及 F4/F5/F9 和自动文件头
 - 修正旧问题：`:nohls`→`:nohlsearch`、`bg18030`→`gb18030`、`noshowmode`→`showmode`、无 `+clipboard` 时不再强行设置 clipboard
@@ -175,7 +182,8 @@ ricing/
 ├── konsole/{catppuccin-frappe-transparent.colorscheme,ning.profile}
 ├── fcitx5/{classicui.conf,catppuccin-frappe-blue/}
 ├── starship/starship.toml
-└── zen/{userChrome.css,userContent.css,zen-logo-frappe.svg}
+├── zen/{userChrome.css,userContent.css,zen-logo-frappe.svg}
+└── kwin/karousel/{README.md,LICENSE,package/}
 ```
 
 - **KDE**：只换全局配色，Breeze 窗口装饰、图标、光标、壁纸都不动，方便随时回退。
@@ -185,8 +193,32 @@ ricing/
 - **Zen**：复制 userChrome/userContent 到当前 profile 的 `chrome/`，并设置 `toolkit.legacyUserProfileCustomizations.stylesheets`。
 - **Zed**：保持你现有配置，不改主题与键位。
 
+## KWin 平铺（Karousel）
+
+已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。源码与构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`。
+
+它依赖 `qml-module-org-kde-notifications`，需要你自己安装：
+
+```bash
+sudo apt install qml-module-org-kde-notifications
+./install.sh --no-kde --no-konsole --no-yakuake --no-rime --no-zen --no-starship
+```
+
+装完重启 KWin 或注销。快捷键冲突较多（尤其 `Meta+D/W/S`），需要在系统设置里按自己的习惯重绑；详见 `ricing/kwin/README.md`。
+
+## 透明与毛玻璃
+
+- Konsole 方案里 `[General] Opacity=0.90`、`Blur=true`，KWin 的 blur effect 已加载；已经打开的旧 Konsole 窗口不会自动换 profile，新开窗口或手动切到 `ning` 才生效。
+- Neovim 的 `transparent_background=true` 只是把背景变透明，真正模糊来自 Konsole + KWin；它不会让编辑器本身产生毛玻璃。
+- 这不是 KDE 全局主题决定的。全局主题只管窗口装饰/配色；当前仍保留 Breeze 装饰。若要所有 Qt 窗口都毛玻璃，需要额外引入 Kvantum 或半透明全局主题，属于下一阶段。
+
+## Rime / fcitx5
+
+- 只改 fcitx5 Classic UI 皮肤和候选框，不碰 rime-ice 词库与 `page_size=9`。
+- 装完必须执行 `fcitx5 -r`（或注销重登）；候选框字体是 `Noto Sans CJK SC 13`，圆角面板来自 `panel.svg`。如果仍觉得变化不明显，可以在 fcitx5 配置里确认主题名是 `catppuccin-frappe-blue`。
+
 ## 后续
 
-- KWin 平铺还在选型；目前倾向先试 Karousel（单屏横向列，不会自动循环），确认后再加 `ricing/kwin/`。
 - 壁纸、光标、图标、全量 KDE 全局主题暂不纳入，避免一次改太多。
 - 所有 ricing 资产都放在 `ricing/`，方便以后整体替换或单独回退。
+- README 会随配置一起维护；竣工后再整理提交信息放回 GitHub。

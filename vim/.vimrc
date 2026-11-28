@@ -4,6 +4,13 @@
 """"""""""""""""""""""""""""""""""""""""""""""""
 set nocompatible                  " 与 vi 不兼容，必须放在第一个
 
+" 本文件可能通过 ~/.vimrc 符号链接加载；把仓库里的 colors/ 加入 runtimepath。
+let s:vim_rc = resolve(expand('<sfile>:p'))
+let s:vim_dir = fnamemodify(s:vim_rc, ':h')
+if isdirectory(s:vim_dir . '/colors')
+  execute 'set runtimepath^=' . fnameescape(s:vim_dir)
+endif
+
 """"""""""""""""""""""""""""""""""""""""""""""""
 "              < UI 设置 >                     "
 """"""""""""""""""""""""""""""""""""""""""""""""
@@ -22,8 +29,12 @@ set cursorcolumn                  " 突出当前列
 set wildmenu                      " 命令行补全菜单
 set textwidth=80                   " gq 格式化宽度
 set formatoptions-=t              " 但不要自动折行
-colorscheme desert
-set t_Co=256
+set t_Co=256                      " 终端 256 色
+if has('termguicolors')
+  set termguicolors               " 终端支持真彩色时启用
+endif
+set background=dark
+colorscheme catppuccin_frappe      " 与 Konsole/Neovim 同一套 Frappé
 set guifont=Hack\ Nerd\ Font\ Mono\ 11
 
 filetype on

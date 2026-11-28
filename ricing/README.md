@@ -9,10 +9,11 @@
 | `fcitx5/` | [catppuccin/fcitx5](https://github.com/catppuccin/fcitx5) | Frappé Blue 皮肤；字体改为 Noto Sans CJK SC 13，启用圆角面板/高亮 |
 | `starship/` | [starship.rs](https://starship.rs/presets/catppuccin-powerline) | Catppuccin Powerline 预设；palette 改为 `catppuccin_frappe` |
 | `zen/` | [catppuccin/zen-browser](https://github.com/catppuccin/zen-browser) | Frappé Blue 的 userChrome/userContent/logo |
+| `kwin/` | [peterfajdiga/karousel](https://github.com/peterfajdiga/karousel) | 构建好的 KWin 滚动平铺脚本包（0.18，GPLv3） |
 
 ## 许可
 
-Catppuccin 相关素材均为 MIT License，版权归 Catppuccin 贡献者所有。Starship 预设随 Starship 项目发布（ISC License）。本仓库只做个人配置整合，不主张这些素材的版权。
+Catppuccin 相关素材均为 MIT License，版权归 Catppuccin 贡献者所有。Starship 预设随 Starship 项目发布（ISC License）。Karousel 为 GPLv3，许可证随包放在 `kwin/karousel/LICENSE`。Vim 的 Catppuccin Frappé 单文件配色为 MIT，许可证放在 `vim/colors/LICENSE.catppuccin`。本仓库只做个人配置整合，不主张这些素材的版权。
 
 ## 维护约定
 

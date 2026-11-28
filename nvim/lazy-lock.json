@@ -43,9 +43,17 @@
     "branch": "main",
     "commit": "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d"
   },
+  "nvim-autopairs": {
+    "branch": "master",
+    "commit": "3172f40c16563db871a58f20d205c710ad782311"
+  },
   "nvim-lspconfig": {
     "branch": "master",
     "commit": "76f4cafc49677a34dc8ad8142b773d78ab4a041e"
+  },
+  "nvim-surround": {
+    "branch": "main",
+    "commit": "2e93e154de9ff326def6480a4358bfc149d5da2c"
   },
   "nvim-tree.lua": {
     "branch": "master",
@@ -62,6 +70,10 @@
   "plenary.nvim": {
     "branch": "master",
     "commit": "74b06c6c75e4eeb3108ec01852001636d85a932b"
+  },
+  "rainbow-delimiters.nvim": {
+    "branch": "master",
+    "commit": "65734f76783705255d9ede8a6e4692e1572801a5"
   },
   "rainbow_csv": {
     "branch": "master",
