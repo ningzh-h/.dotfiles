@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Yakuake
+Comment=Drop-down terminal
+Exec=yakuake
+Icon=yakuake
+Terminal=false
+Hidden=false
+X-KDE-autostart-after=panel
+X-KDE-autostart-phase=2

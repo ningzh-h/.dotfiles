@@ -182,13 +182,14 @@ ricing/
 ├── kde/CatppuccinFrappeBlue.colors
 ├── konsole/{catppuccin-frappe-transparent.colorscheme,ning.profile}
 ├── fcitx5/{classicui.conf,catppuccin-frappe-blue/}
+├── yakuake/org.kde.yakuake.desktop
 ├── starship/starship.toml
 ├── zen/{userChrome.css,userContent.css,zen-logo-frappe.svg}
-└── kwin/karousel/{README.md,LICENSE,package/}
+└── kwin/{CHEATSHEET.md,karousel/{README.md,LICENSE,package/}}
 ```
 
 - **KDE**：只换全局配色，Breeze 窗口装饰、图标、光标、壁纸都不动，方便随时回退。
-- **Konsole / Yakuake**：同一套 Frappé 半透明方案，Yakuake 复用 `ning.profile`。
+- **Konsole / Yakuake**：同一套 Frappé 半透明方案，Yakuake 复用 `ning.profile`；install.sh 会写入 `~/.config/autostart/org.kde.yakuake.desktop`，登录后自动拉起。
 - **Starship**：Catppuccin Powerline 预设，palette 改为 `catppuccin_frappe`；只追加带标记的初始化块到 `.bashrc`。
 - **Rime/fcitx5**：只换 fcitx5 Classic UI 皮肤与候选框样式，不改 rime-ice 词库、不改 `page_size=9`。
 - **Zen**：复制 userChrome/userContent 到当前 profile 的 `chrome/`，并设置 `toolkit.legacyUserProfileCustomizations.stylesheets`。
@@ -196,7 +197,7 @@ ricing/
 
 ## KWin 平铺（Karousel）
 
-已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`。
+已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`，日常操作看 [`ricing/kwin/CHEATSHEET.md`](ricing/kwin/CHEATSHEET.md)。install.sh 会把四边 `gapsOuter*` 设为 `0`，窗口之间保留 8px。
 
 它依赖 `qml6-module-org-kde-notifications`，需要你自己安装：
 
@@ -217,7 +218,14 @@ sudo apt install qml6-module-org-kde-notifications
 
 - 只改 fcitx5 Classic UI 皮肤和候选框，不碰 rime-ice 词库与 `page_size=9`。
 - 装完必须执行 `fcitx5 -r`（或注销重登）；候选框字体是 `Noto Sans CJK SC 13`，圆角面板来自 `panel.svg`。如果仍觉得变化不明显，可以在 fcitx5 配置里确认主题名是 `catppuccin-frappe-blue`。
-- 默认 `ShareInputState=Program`：每个程序独立记忆输入状态。打开 Konsole 后按一次 `Ctrl+Space` 切到英文，之后 Konsole 会保持英文；其他程序仍可保持中文，不需要每次手动切。
+- `ShareInputState=Program` 让每个程序独立记忆输入状态；但 `ActiveByDefault=True` 会在重启后让 Konsole 又回到中文。install.sh 现在会在 `.bashrc` 追加一小段（带 `dotfiles terminal input english` 标记）：每个新 shell 启动时执行 `fcitx5-remote -c`，所以终端默认英文；浏览器/聊天仍保持中文，需要中文时在终端按 `Ctrl+Space`。
+- 如果之后不想要这个行为，删掉 `.bashrc` 里那 5 行标记块即可；不会影响其他程序。
+
+## 腾讯文档 / KWallet 弹窗
+
+- 腾讯文档是 Electron/Chromium 应用，会通过 `xdg-desktop-portal` 请求 Secret Service 来保存登录态；KWallet 未自动解锁时，就会弹“应用程序 xdg-desktop-portal 请求打开密码库 kdewallet”。这不是腾讯文档独有的行为，任何 Electron/Chromium 应用都可能触发。
+- 已把 `~/.config/autostart/tencentdocs-*.desktop` 改名为 `.disabled-<时间>`，避免开机时由它触发弹窗；如果应用内部还有“开机启动”开关，也请在应用设置里关掉。手动打开腾讯文档时仍可能弹一次。
+- KWallet 密码与登录密码不一致、或 PAM 没配置自动解锁时才会弹。要彻底消除，可在 KWallet Manager 里把钱包密码改成登录密码（或使用 PAM 自动解锁）；不建议为了一个应用禁用整个 KWallet。钱包本身没有丢，`~/.local/share/kwalletd/kdewallet.kwl` 还在。
 
 ## 后续
 

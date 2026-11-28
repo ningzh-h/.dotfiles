@@ -25,7 +25,8 @@ Karousel 还依赖 QtQuick 6、`org.kde.kwin` QML 模块；Ubuntu 26.04 / Plasma
 
 1. 用 `kpackagetool6 --type=KWin/Script` 安装/升级 `karousel/package`
 2. 写入 `kwinrc` 的 `[Plugins] karouselEnabled=true`
-3. 提示你重启 KWin 或注销
+3. 把 `[Script-karousel]` 的 `gapsOuterTop/Bottom/Left/Right` 设为 `0`（窗口之间仍有 8px）
+4. 提示你重启 KWin 或注销
 
 缺少 QML 模块时脚本会跳过，不会把 KWin 弄坏。卸载：
 
@@ -38,6 +39,8 @@ kpackagetool6 --type=KWin/Script --remove=karousel
 - 单屏横向滚动，窗口保持用户设定宽度，不会自动最大化。
 - 没有工作区？有：KDE 每个虚拟桌面/activity 各自一套网格。但**不支持**窗口显示在所有桌面、多 activities，也**不支持多屏**。
 - 滚到头不会循环，会在边缘停住；用 `Meta+Home/End` 跳到首/末列。
+
+日常操作（含新窗口变窄、数字键、多桌面、配置项）见 [CHEATSHEET.md](CHEATSHEET.md)。
 
 ## 常用默认键
 

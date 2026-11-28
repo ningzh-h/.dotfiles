@@ -188,6 +188,31 @@ if ((DO_STARSHIP)); then
   fi
 fi
 
+# --- 终端默认英文输入 -------------------------------------------------------
+# fcitx5 的 ActiveByDefault 是全局的；Konsole/Yakuake 的 shell 启动时单独关掉中文，
+# 这样浏览器/聊天仍可保持中文默认，终端里按 Ctrl+Space 再切中文。
+if ((DO_RIME)); then
+  bashrc="$HOME/.bashrc"
+  marker="# >>> dotfiles terminal input english >>>"
+  if grep -qF "$marker" "$bashrc" 2>/dev/null; then
+    say "终端英文输入块已存在。"
+  else
+    backup_copy "$bashrc"
+    if ((DRY_RUN)); then
+      say "[dry-run] 向 $bashrc 追加终端英文输入块"
+    else
+      {
+        printf '\n%s\n' "$marker"
+        printf '%s\n' 'if command -v fcitx5-remote >/dev/null 2>&1; then'
+        printf '%s\n' '  fcitx5-remote -c >/dev/null 2>&1 || true'
+        printf '%s\n' 'fi'
+        printf '%s\n' '# <<< dotfiles terminal input english <<<'
+      } >>"$bashrc"
+      say "已追加：新 shell 默认关闭 fcitx5 中文输入。"
+    fi
+  fi
+fi
+
 # --- KDE 全局配色 -----------------------------------------------------------
 if ((DO_KDE)); then
   copy_asset "$REPO_ROOT/ricing/kde/CatppuccinFrappeBlue.colors" \
@@ -221,7 +246,11 @@ if ((DO_KAROUSEL)); then
       run kpackagetool6 --type=KWin/Script --install="$karousel_pkg"
     fi
     kwrite --file "$HOME/.config/kwinrc" --group Plugins --key karouselEnabled true
-    say "Karousel 已安装并启用；重启 KWin 或注销后生效。"
+    # 屏幕四边不留缝，窗口之间仍由 gapsInner 留出间隔。
+    for gap in gapsOuterTop gapsOuterBottom gapsOuterLeft gapsOuterRight; do
+      kwrite --file "$HOME/.config/kwinrc" --group "Script-karousel" --key "$gap" 0
+    done
+    say "Karousel 已安装并启用（外侧 gap=0）；重启 KWin 或注销后生效。"
   fi
 fi
 
@@ -241,7 +270,11 @@ if ((DO_YAKUAKE)); then
   if command -v yakuake >/dev/null 2>&1; then
     backup_copy "$HOME/.config/yakuakerc"
     kwrite --file "$HOME/.config/yakuakerc" --group "Desktop Entry" --key DefaultProfile "ning.profile"
-    say "Yakuake 已指向 ning.profile；重启 Yakuake 后生效。"
+    autostart="$HOME/.config/autostart"
+    run mkdir -p "$autostart"
+    copy_asset "$REPO_ROOT/ricing/yakuake/org.kde.yakuake.desktop" \
+      "$autostart/org.kde.yakuake.desktop"
+    say "Yakuake 已指向 ning.profile 并加入登录自启；重新登录后生效。"
   else
     say "未安装 Yakuake，跳过。安装后重跑本脚本即可。"
   fi
