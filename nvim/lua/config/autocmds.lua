@@ -1,21 +1,6 @@
 -- 自动命令：文件类型缩进、外部修改检查、yank 高亮、回到上次位置。
 local aug = vim.api.nvim_create_augroup("UserConfig", { clear = true })
 
--- 空闲时不保留命令行空白行；进入命令行时临时展开一行，退出后收起。
-vim.api.nvim_create_autocmd("CmdlineEnter", {
-  group = aug,
-  callback = function()
-    vim.o.cmdheight = 1
-  end,
-})
-
-vim.api.nvim_create_autocmd("CmdlineLeave", {
-  group = aug,
-  callback = function()
-    vim.o.cmdheight = 0
-  end,
-})
-
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = aug,
   callback = function()
