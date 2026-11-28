@@ -12,7 +12,7 @@ ning 的个人配置仓库。当前由 `install.sh` 管理 Neovim、Vim，以及
 | Vim | 终端单文件编辑 | 零插件，只保留必要功能与熟悉键位 |
 | vi / nano | 权限受限场景 | 保持系统默认 |
 
-bash 别名与 tmux 由你单独维护；本仓库不接管 `bash/`。
+bash 别名采用两层结构：`bash/.bash_aliases` 放通用别名并纳入仓库；`bash/.bash_aliases.local` 放本机 AppImage/源码目录/venv 路径，已被 `.gitignore` 忽略，不会上传。tmux 由你单独维护。
 
 ## 安装
 
@@ -158,6 +158,7 @@ leader 是空格。
 ### 维护
 
 - 改配置请改仓库里的文件，不要改 `~/.config/nvim` 指向的目标之外的内容；部署后它是符号链接。
+- bash 通用别名改 `bash/.bash_aliases`；本机路径改 `bash/.bash_aliases.local`（已忽略，不要提交）。
 - 插件升级：`:Lazy sync`，确认无误后提交 `nvim/lazy-lock.json`。
 - 健康检查：`:checkhealth`、`:Mason`；treesitter 用 `:checkhealth nvim-treesitter` 或 `:TSUpdate` 查看/更新。
 - 如果插件目录被中断弄脏：`:Lazy clean`，必要时删掉 `~/.local/share/nvim/lazy` 后重跑安装。

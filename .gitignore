@@ -4,3 +4,6 @@
 *.tmp
 .netrwhist
 .DS_Store
+
+# 本机路径别名，忽略
+bash/.bash_aliases.local
