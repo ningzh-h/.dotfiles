@@ -199,7 +199,13 @@ ricing/
 
 ## 底部面板 / 轻量玻璃
 
-当前是**单条底部面板**，Dock 化：悬浮、居中、Fit content、Auto Hide、Translucent，厚度 54px；不加上顶栏。`install.sh` 会把同样的键写入 `~/.config/plasmashellrc`，快照见 `ricing/kde/panel-dock.conf`。若 Auto Hide 把时钟藏得太干净，把 `panelVisibility` 改成 `2`（Dodge Windows）即可；恢复旧面板用安装备份。
+当前是**极简底部 Dock + 右侧自动隐藏系统栏**，不加上顶栏。
+
+- 底栏只放 Tiled Menu 按钮和 Quicklaunch 固定应用（Konsole/Zed/Zen/Dolphin/Kate/Neovim）；Pager、任务管理器、Show Desktop、系统托盘、数字时钟都已移走。底栏 Fit content、居中、Auto Hide、Translucent，厚度 54px。
+- 右侧竖栏放数字时钟 + 系统托盘（网络/声音/蓝牙/亮度/输入法/通知），厚度 48px、长度 600px、Auto Hide、Translucent；鼠标碰右边缘滑出，没有快捷键。
+- 运行中的窗口不显示在底栏，用 `Alt+Tab` 或 `Meta` 打开 Tiled Menu。
+- 细节和复现步骤见 [`ricing/kde/panel-layout.md`](ricing/kde/panel-layout.md)。
+- `install.sh` 仍只写底栏 Dock 的 view 属性；Quicklaunch 和右侧栏需要按 `panel-layout.md` 手动补。若 Auto Hide 把时钟藏得太干净，把底栏 `panelVisibility` 改成 `2`（Dodge Windows）即可；恢复旧面板用安装备份。
 
 ## 启动器（Tiled Menu）
 
