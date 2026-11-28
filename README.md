@@ -216,6 +216,7 @@ sudo apt install qml6-module-org-kde-notifications
 
 - 只改 fcitx5 Classic UI 皮肤和候选框，不碰 rime-ice 词库与 `page_size=9`。
 - 装完必须执行 `fcitx5 -r`（或注销重登）；候选框字体是 `Noto Sans CJK SC 13`，圆角面板来自 `panel.svg`。如果仍觉得变化不明显，可以在 fcitx5 配置里确认主题名是 `catppuccin-frappe-blue`。
+- 默认 `ShareInputState=Program`：每个程序独立记忆输入状态。打开 Konsole 后按一次 `Ctrl+Space` 切到英文，之后 Konsole 会保持英文；其他程序仍可保持中文，不需要每次手动切。
 
 ## 后续
 

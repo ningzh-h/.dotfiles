@@ -253,6 +253,22 @@ if ((DO_RIME)); then
     "$HOME/.local/share/fcitx5/themes/catppuccin-frappe-blue"
   copy_asset "$REPO_ROOT/ricing/fcitx5/classicui.conf" \
     "$HOME/.config/fcitx5/conf/classicui.conf"
+
+  # 每个程序独立记忆输入状态：Konsole 可保持英文，其他程序仍可默认中文。
+  fcitx_config="$HOME/.config/fcitx5/config"
+  if [[ -f $fcitx_config ]]; then
+    backup_copy "$fcitx_config"
+    if ((DRY_RUN)); then
+      say "[dry-run] 确保 fcitx5 ShareInputState=Program"
+    else
+      if grep -q '^ShareInputState=' "$fcitx_config"; then
+        sed -i 's/^ShareInputState=.*/ShareInputState=Program/' "$fcitx_config"
+      else
+        sed -i '/^\[Behavior\]/a ShareInputState=Program' "$fcitx_config"
+      fi
+    fi
+    say "fcitx5 已设为按程序记忆输入状态；在 Konsole 按一次 Ctrl+Space 切英文后即可记住。"
+  fi
   say "Rime 皮肤与候选框配置已安装；执行 fcitx5 -r 或注销重登生效。"
 fi
 
