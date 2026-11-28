@@ -155,7 +155,7 @@ leader 是空格。
 
 - Catppuccin Frappé，透明背景、圆角浮窗、`winblend=8`
 - 不启用动画，`smoothscroll=false`
-- 终端真正的毛玻璃来自 Konsole 的 `Opacity=0.90` + `Blur=true`；Neovim 只做透明，不做真实模糊
+- 终端真正的毛玻璃来自 Konsole 的 `Opacity=0.85` + `Blur=true`；Neovim 只做透明，不做真实模糊
 
 ### 维护
 
@@ -243,9 +243,30 @@ sudo apt install qml6-module-org-kde-notifications
 
 装完重启 KWin 或注销。若之后 KDE 重置了快捷键，重新运行 `./ricing/kwin/karousel-shortcuts.sh`；KDE 默认键仍然保留，不再和 Karousel 抢。详见 `ricing/kwin/README.md`。
 
+## 常见问题 / 调整
+
+### 底栏固定应用怎么改
+
+右键底栏的 Quicklaunch 区域 → “编辑启动器”（Edit Launchers），增删 `.desktop`，拖动可排序；
+也可以把 Dolphin 里的 `.desktop` 拖进去。`Meta` 仍是 Tiled Menu，不跟 Quicklaunch 绑定。
+运行中的窗口不显示在底栏，这是 Quicklaunch（固定启动器）与 Task Manager 的区别。
+
+### QQ 开机自启后网络错误
+
+`~/.config/autostart/qq.desktop` 已改成延迟 12 秒启动：
+`Exec=sh -c "sleep 12; exec /opt/QQ/qq"`。下次登录如果仍报错，直接删掉这个 autostart 文件，
+需要时手动开 QQ；备份在 `~/.dotfiles-backup-20261129-013600/files/.config/qq.desktop`。
+这是应用自身的启动时序问题，不是网络坏了。
+
+### Konsole / Yakuake / Dolphin 为什么还是实的
+
+- Konsole/Yakuake：`[General] Opacity=0.85`、`Blur=true`；旧窗口不会自动换，**新开 Konsole 窗口**或重启 Yakuake 才看得到。若还不行，在 Konsole 的 Profile → Appearance 里确认 Color scheme 是 `catppuccin-frappe-transparent`，并勾选 Blur background。
+- Dolphin/Qt：Kvantum 主题必须显式开启 `translucent_windows=true` 和 `blurring=true`；已改好并重新 `kvantummanager --set catppuccin-frappe-blue`。但 Qt 样式要**注销重登**才完全换掉，已有 Dolphin 窗口也要重开。
+- KWin 的 blur effect 已加载；Tiled Menu 是 Plasma QML，自己的 alpha，不是 Kvantum。
+
 ## 透明与毛玻璃
 
-- Konsole 方案里 `[General] Opacity=0.90`、`Blur=true`，KWin 的 blur effect 已加载；已经打开的旧 Konsole 窗口不会自动换 profile，新开窗口或手动切到 `ning` 才生效。
+- Konsole 方案里 `[General] Opacity=0.85`、`Blur=true`，KWin 的 blur effect 已加载；已经打开的旧 Konsole 窗口不会自动换 profile，新开窗口或手动切到 `ning` 才生效。
 - Neovim 的 `transparent_background=true` 只是把背景变透明，真正模糊来自 Konsole + KWin；它不会让编辑器本身产生毛玻璃。
 - 这不是 KDE 全局主题决定的。全局主题只管窗口装饰/配色；当前仍保留 Breeze 装饰。若要所有 Qt 窗口都毛玻璃，需要额外引入 Kvantum 或半透明全局主题，属于下一阶段。
 

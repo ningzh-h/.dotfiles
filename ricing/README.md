@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `kde/` | [catppuccin/kde](https://github.com/catppuccin/kde) | 官方 `CatppuccinFrappeBlue.colors`，未改色值 |
 | `kde/panel-layout.md` | 本机布局记录 | 底栏 Quicklaunch + 右侧时钟/托盘；含手动复现步骤 |
-| `konsole/` | 同上 | 官方 Frappé 方案；仅把 `Blur` 设为 `true`、`Opacity` 设为 `0.90`，并新增 `ning.profile` |
+| `konsole/` | 同上 | 官方 Frappé 方案；仅把 `Blur` 设为 `true`、`Opacity` 设为 `0.85`，并新增 `ning.profile` |
 | `fcitx5/` | [catppuccin/fcitx5](https://github.com/catppuccin/fcitx5) | Frappé Blue 皮肤；字体改为 Noto Sans CJK SC 13，启用圆角面板/高亮 |
 | `starship/` | [starship.rs](https://starship.rs/presets/catppuccin-powerline) | Catppuccin Powerline 预设；palette 改为 `catppuccin_frappe` |
 | `zen/` | [catppuccin/zen-browser](https://github.com/catppuccin/zen-browser) | Frappé Blue 的 userChrome/userContent/logo |
