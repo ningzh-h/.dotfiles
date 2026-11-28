@@ -1,0 +1,85 @@
+[
+  {
+    "url": "org.kde.konsole.desktop",
+    "x": 0,
+    "y": 0,
+    "w": 2,
+    "h": 2,
+    "label": "Konsole"
+  },
+  {
+    "url": "dev.zed.Zed.desktop",
+    "x": 2,
+    "y": 0,
+    "w": 2,
+    "h": 2,
+    "label": "Zed"
+  },
+  {
+    "url": "app.zen_browser.zen.desktop",
+    "x": 4,
+    "y": 0,
+    "w": 2,
+    "h": 2,
+    "label": "Zen"
+  },
+  {
+    "url": "org.kde.dolphin.desktop",
+    "x": 0,
+    "y": 2,
+    "w": 2,
+    "h": 2,
+    "label": "Dolphin"
+  },
+  {
+    "url": "org.kde.kate.desktop",
+    "x": 2,
+    "y": 2,
+    "w": 2,
+    "h": 2,
+    "label": "Kate"
+  },
+  {
+    "url": "nvim.desktop",
+    "x": 4,
+    "y": 2,
+    "w": 2,
+    "h": 2,
+    "label": "Neovim"
+  },
+  {
+    "url": "qq.desktop",
+    "x": 0,
+    "y": 4,
+    "w": 1,
+    "h": 1
+  },
+  {
+    "url": "wechat.desktop",
+    "x": 1,
+    "y": 4,
+    "w": 1,
+    "h": 1
+  },
+  {
+    "url": "tdappdesktop.desktop",
+    "x": 2,
+    "y": 4,
+    "w": 1,
+    "h": 1
+  },
+  {
+    "url": "systemsettings.desktop",
+    "x": 3,
+    "y": 4,
+    "w": 1,
+    "h": 1
+  },
+  {
+    "url": "org.kde.plasma-systemmonitor.desktop",
+    "x": 4,
+    "y": 4,
+    "w": 1,
+    "h": 1
+  }
+]

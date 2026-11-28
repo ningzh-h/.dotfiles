@@ -2,7 +2,7 @@
 # 只做用户级安装：不调用 sudo，不重启任何图形程序。
 # 用法：./install.sh [--dry-run] [--restore <backup>] [--no-kde] [--no-konsole]
 #                    [--no-yakuake] [--no-rime] [--no-zen] [--no-starship] [--no-karousel]
-#                    [--no-panel] [--no-kvantum]
+#                    [--no-panel] [--no-kvantum] [--no-tiledmenu]
 set -euo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,6 +17,7 @@ DO_STARSHIP=1
 DO_KAROUSEL=1
 DO_PANEL=1
 DO_KVANTUM=1
+DO_TILEDMENU=1
 BACKUP_ROOT=""
 
 usage() {
@@ -149,6 +150,7 @@ while (($#)); do
     --no-karousel) DO_KAROUSEL=0 ;;
     --no-panel) DO_PANEL=0 ;;
     --no-kvantum) DO_KVANTUM=0 ;;
+    --no-tiledmenu) DO_TILEDMENU=0 ;;
     -h|--help) usage; exit 0 ;;
     *) say "未知参数：$1"; usage; exit 1 ;;
   esac
@@ -245,6 +247,21 @@ if ((DO_KDE)); then
     else
       say "找不到 ~/.config/plasmashellrc，跳过底栏设置。"
     fi
+  fi
+fi
+
+# --- Tiled Menu（Plasma 弹窗启动器，可选） ---------------------------------
+if ((DO_TILEDMENU)); then
+  tm_pkg="$REPO_ROOT/ricing/kde/tiledmenu/package"
+  if [[ ! -d $tm_pkg ]]; then
+    say "未找到 Tiled Menu 包，跳过。"
+  elif ! command -v kpackagetool6 >/dev/null 2>&1; then
+    say "找不到 kpackagetool6，跳过 Tiled Menu。"
+  else
+    if ! run kpackagetool6 --type Plasma/Applet --upgrade="$tm_pkg"; then
+      run kpackagetool6 --type Plasma/Applet --install="$tm_pkg"
+    fi
+    say "Tiled Menu 已安装；在面板编辑模式里用它替换 Kickoff（Meta 绑定沿用 launchermenu）。"
   fi
 fi
 
@@ -387,6 +404,7 @@ fi
 
 say ""
 say "完成。需要你自己执行/重启的部分："
-say "  - 重启 Konsole / Yakuake / Zen；fcitx5 -r；KWin 重启或注销后 Karousel 生效"
+say "  - 重启 Konsole / Yakuake / Zen；fcitx5 -r；KWin 重启或注销后 Karousel 生效
+  - 若刚装 Tiled Menu：在面板编辑模式里替换 Kickoff（本机已替换）"
 say "  - 如果还没装：sudo apt install starship yakuake qml6-module-org-kde-notifications"
 say "  - 回滚：./install.sh --restore $BACKUP_ROOT"

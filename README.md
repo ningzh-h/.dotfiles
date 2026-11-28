@@ -201,6 +201,20 @@ ricing/
 
 当前是**单条底部面板**，Dock 化：悬浮、居中、Fit content、Auto Hide、Translucent，厚度 54px；不加上顶栏。`install.sh` 会把同样的键写入 `~/.config/plasmashellrc`，快照见 `ricing/kde/panel-dock.conf`。若 Auto Hide 把时钟藏得太干净，把 `panelVisibility` 改成 `2`（Dodge Windows）即可；恢复旧面板用安装备份。
 
+## 启动器（Tiled Menu）
+
+把 Kickoff 换成了 Tiled Menu Prime（Windows 10 大磁贴、弹窗式、支持 `Meta` 直接打开）。
+插件包在 `ricing/kde/tiledmenu/`，本机当前是 11 个磁贴（Konsole/Zed/Zen/Dolphin/Kate/Neovim + QQ/微信/腾讯文档/设置/系统监视器），布局快照在 `ricing/kde/tiledmenu/tile-layout.json`。安装：
+
+```bash
+kpackagetool6 --type Plasma/Applet --install ricing/kde/tiledmenu/package
+```
+
+然后在面板编辑模式里把 Kickoff 换成 “Tiled Menu”（或直接替换 applet 的 `plugin=`）。
+`Meta` 的 `activate application launcher` 不用改；它声明了 `org.kde.plasma.launchermenu`。
+它是 Plasma QML 弹窗，**不走 Kvantum**；背景/侧栏跟随 Plasma 颜色，tile 透明由
+`defaultTileTransparent=true` 控制。想看搜索框时点弹窗侧栏的搜索按钮（`TilesOnly` 视图会隐藏输入框）。
+
 Kvantum 主题已放在 `ricing/kvantum/`，但引擎需要手动装：
 
 ```bash
