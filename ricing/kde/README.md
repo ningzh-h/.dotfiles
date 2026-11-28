@@ -16,7 +16,7 @@
 | `offset` | `0` | 不从默认位置偏移 |
 | `[Defaults] thickness` | `54` | 面板厚度；想更薄可改 48 |
 
-参考快照见 [panel-dock.conf](panel-dock.conf)。恢复：用安装前备份
+`install.sh` 会调用 [apply-panel-dock.py](apply-panel-dock.py) 合并这些键；`--no-panel` 可跳过。参考快照见 [panel-dock.conf](panel-dock.conf)。恢复：用安装前备份
 `~/.dotfiles-backup-20261129-010448/plasmashellrc` 覆盖，或把
 `panelVisibility` 改回 `0`、`floating` 改回 `0`。
 

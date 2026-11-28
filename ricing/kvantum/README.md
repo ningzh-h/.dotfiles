@@ -13,6 +13,8 @@ sudo apt install qt-style-kvantum qt-style-kvantum-themes
 
 ## 安装
 
+装好引擎后，`install.sh` 会自动复制主题并写入 `widgetStyle=kvantum`；也可以手动：
+
 ```bash
 mkdir -p ~/.config/Kvantum
 cp -a ricing/kvantum/catppuccin-frappe-blue ~/.config/Kvantum/

@@ -2,6 +2,7 @@
 # 只做用户级安装：不调用 sudo，不重启任何图形程序。
 # 用法：./install.sh [--dry-run] [--restore <backup>] [--no-kde] [--no-konsole]
 #                    [--no-yakuake] [--no-rime] [--no-zen] [--no-starship] [--no-karousel]
+#                    [--no-panel] [--no-kvantum]
 set -euo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,6 +15,8 @@ DO_RIME=1
 DO_ZEN=1
 DO_STARSHIP=1
 DO_KAROUSEL=1
+DO_PANEL=1
+DO_KVANTUM=1
 BACKUP_ROOT=""
 
 usage() {
@@ -144,6 +147,8 @@ while (($#)); do
     --no-zen) DO_ZEN=0 ;;
     --no-starship) DO_STARSHIP=0 ;;
     --no-karousel) DO_KAROUSEL=0 ;;
+    --no-panel) DO_PANEL=0 ;;
+    --no-kvantum) DO_KVANTUM=0 ;;
     -h|--help) usage; exit 0 ;;
     *) say "未知参数：$1"; usage; exit 1 ;;
   esac
@@ -227,6 +232,37 @@ if ((DO_KDE)); then
     kwrite --file "$HOME/.config/kdeglobals" --group General --key ColorScheme CatppuccinFrappeBlue
   fi
   say "KDE 配色已设置为 Catppuccin Frappe Blue（Breeze 窗口装饰/图标保持不变）。"
+
+  if ((DO_PANEL)); then
+    backup_copy "$HOME/.config/plasmashellrc"
+    if [[ -f $HOME/.config/plasmashellrc ]]; then
+      if ((DRY_RUN)); then
+        python3 "$REPO_ROOT/ricing/kde/apply-panel-dock.py" --dry-run >/dev/null
+      else
+        python3 "$REPO_ROOT/ricing/kde/apply-panel-dock.py"
+      fi
+      say "底栏已写入 Dock 快照：悬浮/居中/Fit content/Auto Hide/Translucent（厚度保持 54）。"
+    else
+      say "找不到 ~/.config/plasmashellrc，跳过底栏设置。"
+    fi
+  fi
+fi
+
+# --- Kvantum（Qt 应用玻璃） -------------------------------------------------
+if ((DO_KVANTUM)); then
+  if ! command -v kvantummanager >/dev/null 2>&1; then
+    say "未安装 Kvantum；Qt 应用玻璃暂不启用。安装后重跑本脚本："
+    say "  sudo apt install qt-style-kvantum qt-style-kvantum-themes"
+  else
+    mkdir -p "$HOME/.config/Kvantum"
+    run cp -a "$REPO_ROOT/ricing/kvantum/catppuccin-frappe-blue" "$HOME/.config/Kvantum/"
+    backup_copy "$HOME/.config/Kvantum/kvantum.kvconfig"
+    backup_copy "$HOME/.config/kdeglobals"
+    kwrite --file "$HOME/.config/Kvantum/kvantum.kvconfig" --group General --key theme catppuccin-frappe-blue
+    kwrite --file "$HOME/.config/kdeglobals" --group General --key widgetStyle kvantum
+    say "Kvantum 主题已设为 catppuccin-frappe-blue；注销/重登后 Qt 应用生效。"
+    say "撤销：kwriteconfig6 --file ~/.config/kdeglobals --group General --key widgetStyle Breeze"
+  fi
 fi
 
 # --- Karousel（KWin 滚动平铺） ---------------------------------------------

@@ -52,6 +52,8 @@ npm install -g tree-sitter-cli@0.25.10
 ./install.sh --no-zen        # 不装 Zen 主题
 ./install.sh --no-starship   # 不装 Starship 配置
 ./install.sh --no-karousel    # 不装 KWin 平铺
+./install.sh --no-panel       # 不改底部面板
+./install.sh --no-kvantum     # 不启用 Qt 应用玻璃
 ```
 
 需要你手动执行的系统级步骤：
@@ -195,6 +197,19 @@ ricing/
 - **Zen**：复制 userChrome/userContent 到当前 profile 的 `chrome/`，并设置 `toolkit.legacyUserProfileCustomizations.stylesheets`。
 - **Zed**：保持你现有配置，不改主题与键位。
 
+## 底部面板 / 轻量玻璃
+
+当前是**单条底部面板**，Dock 化：悬浮、居中、Fit content、Auto Hide、Translucent，厚度 54px；不加上顶栏。`install.sh` 会把同样的键写入 `~/.config/plasmashellrc`，快照见 `ricing/kde/panel-dock.conf`。若 Auto Hide 把时钟藏得太干净，把 `panelVisibility` 改成 `2`（Dodge Windows）即可；恢复旧面板用安装备份。
+
+Kvantum 主题已放在 `ricing/kvantum/`，但引擎需要手动装：
+
+```bash
+sudo apt install qt-style-kvantum qt-style-kvantum-themes
+./install.sh --no-kde --no-konsole --no-yakuake --no-rime --no-zen --no-starship --no-karousel --no-panel
+```
+
+装完注销重登，Qt 应用才会用半透明主题；撤销把 `widgetStyle` 改回 `Breeze`。
+
 ## KWin 平铺（Karousel）
 
 已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`，日常操作看 [`ricing/kwin/CHEATSHEET.md`](ricing/kwin/CHEATSHEET.md)。install.sh 会把四边 `gapsOuter*` 设为 `0`，窗口之间保留 8px，并用 `ricing/kwin/karousel-shortcuts.sh` 只保留焦点/移动窗口/移动列/首末列/滚动/列宽/浮动几组键位，避开 KDE 默认的 `Meta+A/D/W/S`、`Meta+数字`、`Meta+R` 等。数字跳列、预设宽度循环/最大/最小、堆叠、挤列、居中、屏幕切换不再绑定，列宽只保留 `Meta+Alt+=` / `-`；`Meta+Alt+L` 原本被 KDE 键盘布局切换占用，脚本会备份配置后解绑它（本机只有 `us` 布局），把 L 让给“移动列”。
@@ -235,6 +250,6 @@ sudo apt install qml6-module-org-kde-notifications
 
 ### 参考
 
-- [Panel Colorizer](https://github.com/luisbocanegra/plasma-panel-colorizer)：底边 Dock 面板的透明/配色；需要时再引入。
-- [Kvantum](https://github.com/tsujan/Kvantum)：Qt 应用毛玻璃主题引擎；全窗口毛玻璃需要它 + 半透明窗口装饰，当前未启用。
+- [Panel Colorizer](https://github.com/luisbocanegra/plasma-panel-colorizer)：底边 Dock 面板的透明/配色；原生 Translucent 不够时再引入。
+- [Kvantum](https://github.com/tsujan/Kvantum)：Qt 应用毛玻璃主题引擎；主题已 vendored，引擎装好后由 install.sh 启用。
 - [KDE Plasma 6 美化方案](https://blog.sotkg.com/2025/08/kde-customization)、[KDE 终极美化指南](https://hujiekang.top/posts/kde-customization/)：上/下面板布局与 Kvantum 毛玻璃思路。
