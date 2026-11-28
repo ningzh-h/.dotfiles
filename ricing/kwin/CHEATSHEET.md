@@ -2,7 +2,7 @@
 
 Karousel 是 KWin 的滚动平铺脚本：所有窗口排成一条横向的“列带”，每列可以再上下切分。它**不会自动循环**，滚到头会停住；也没有“当前是第几列”的提示条，所以这套配置**不再绑定数字跳列**。
 
-> `Meta` 就是 Super / Windows 键。本页只保留日常真正用到的动作；旧的列宽、堆叠、挤列、居中、屏幕切换和 `Meta+Alt+数字` 绑定都已移除。
+> `Meta` 就是 Super / Windows 键。旧的数字跳列、预设宽度循环、堆叠、挤列、居中、屏幕切换都已移除；列宽只保留小幅加宽/变窄。
 >
 > 安装/重置：
 >
@@ -21,6 +21,7 @@ Karousel 是 KWin 的滚动平铺脚本：所有窗口排成一条横向的“�
 | `Meta + Alt + H` / `L` | 把当前整列向左 / 右移动 |
 | `Meta + Alt + ,` / `.` | 焦点跳到最左 / 最右列 |
 | `Meta + Alt + A` / `D` | 向左 / 右滚动一列 |
+| `Meta + Alt + =` / `-` | 当前列加宽 / 变窄 |
 | `Meta + Space` | 当前窗口在平铺 / 浮动之间切换 |
 
 方向键和 `Home/End` 没有使用：不少笔记本的 `Home/End` 在小键盘上，需要关 NumLock。
@@ -33,11 +34,11 @@ Karousel 的列没有标题栏或编号提示，日常使用时很难知道“�
 
 Karousel 把新窗口作为**新列**插入，列宽沿用窗口自己的初始宽度；终端通常按 80 列启动，所以在 2560 宽的屏幕上会显得窄。这是 Karousel 的列模型，不是 bug。
 
-当前配置**不再提供列宽快捷键**，因为你说不做列宽调整；需要时：
+当前只保留 `Meta+Alt+=` / `-` 的小幅加宽/变窄；不再提供预设宽度循环、最大/最小宽度。需要更大范围时：
 
 1. 用鼠标拖窗口边界；
 2. 在 Konsole profile 里改默认列数；
-3. 如果以后想恢复键盘调宽，再在 Karousel 设置里绑定 `Cycle through preset column widths`。
+3. 如果以后想恢复预设循环，再在 Karousel 设置里绑定 `Cycle through preset column widths`。
 
 四边空档由 `[Script-karousel] gapsOuterTop/Bottom/Left/Right=0` 控制，已经设为 0；窗口之间仍有 8px 的 `gapsInner*`。
 

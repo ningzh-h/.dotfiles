@@ -10,11 +10,13 @@
 #   move column:  Meta+Alt+H/L
 #   start/end:    Meta+Alt+Comma/Period
 #   scroll:       Meta+Alt+A/D
+#   width:        Meta+Alt+=/- (wider/narrower)
 #   floating:     Meta+Space (KDE/Karousel default, untouched)
 #
-# Width cycling, stacking, squeezing, centring, screen switch and the
-# number-row jumps are deliberately unbound.  They either need a column
-# indicator or add shortcuts this setup does not use.
+# Width in/out is kept on Meta+Alt+=/-.  Preset cycling, stacking,
+# squeezing, centring, screen switch and the number-row jumps are
+# deliberately unbound: they either need a column indicator or add
+# shortcuts this setup does not use.
 #
 # Meta+Alt+L is owned by KDE's keyboard-layout switcher.  This machine has
 # only the `us` layout, so that shortcut is useless here; the script removes
@@ -65,11 +67,13 @@ karousel-focus-start|Meta+Alt+Comma|402653228
 karousel-focus-end|Meta+Alt+Period|402653230
 karousel-grid-scroll-left-column|Meta+Alt+A|402653249
 karousel-grid-scroll-right-column|Meta+Alt+D|402653252
+karousel-column-width-increase|Meta+Alt+=|402653245
+karousel-column-width-decrease|Meta+Alt+-|402653229
 EOF
 
 # Actions we intentionally keep.  Everything else under `karousel-*` is
 # unbound so old bindings do not linger in kglobalshortcutsrc.
-KEEP=" karousel-focus-left karousel-focus-right karousel-focus-up karousel-focus-down karousel-window-move-left karousel-window-move-right karousel-window-move-up karousel-window-move-down karousel-column-move-left karousel-column-move-right karousel-focus-start karousel-focus-end karousel-grid-scroll-left-column karousel-grid-scroll-right-column karousel-window-toggle-floating "
+KEEP=" karousel-focus-left karousel-focus-right karousel-focus-up karousel-focus-down karousel-window-move-left karousel-window-move-right karousel-window-move-up karousel-window-move-down karousel-column-move-left karousel-column-move-right karousel-focus-start karousel-focus-end karousel-grid-scroll-left-column karousel-grid-scroll-right-column karousel-column-width-increase karousel-column-width-decrease karousel-window-toggle-floating "
 
 label_for() {
   local action="$1" line label
