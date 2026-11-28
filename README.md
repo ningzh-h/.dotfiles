@@ -261,7 +261,7 @@ sudo apt install qml6-module-org-kde-notifications
 ### Konsole / Yakuake / Dolphin 为什么还是实的
 
 - Konsole/Yakuake：`[General] Opacity=0.85`、`Blur=true`；旧窗口不会自动换，**新开 Konsole 窗口**或重启 Yakuake 才看得到。若还不行，在 Konsole 的 Profile → Appearance 里确认 Color scheme 是 `catppuccin-frappe-transparent`，并勾选 Blur background。
-- Dolphin/Qt：Kvantum 主题必须显式开启 `translucent_windows=true` 和 `blurring=true`；已改好并重新 `kvantummanager --set catppuccin-frappe-blue`。但 Qt 样式要**注销重登**才完全换掉，已有 Dolphin 窗口也要重开。
+- Dolphin/Qt：Kvantum 主题必须显式开启 `translucent_windows=true`、`blurring=true`；Dolphin 还要 `transparent_dolphin_view=true`（已加）。改完重新 `kvantummanager --set catppuccin-frappe-blue`，并重开 Dolphin。Qt 样式要**注销重登**才完全换掉；已有窗口不会变。
 - KWin 的 blur effect 已加载；Tiled Menu 是 Plasma QML，自己的 alpha，不是 Kvantum。
 
 ## 透明与毛玻璃
