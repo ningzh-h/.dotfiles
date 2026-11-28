@@ -1,0 +1,273 @@
+#!/usr/bin/env bash
+# 只做用户级安装：不调用 sudo，不重启任何图形程序。
+# 用法：./install.sh [--dry-run] [--restore <backup>] [--no-kde] [--no-konsole]
+#                    [--no-yakuake] [--no-rime] [--no-zen] [--no-starship]
+set -euo pipefail
+
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+DRY_RUN=0
+RESTORE_DIR=""
+DO_KDE=1
+DO_KONSOLE=1
+DO_YAKUAKE=1
+DO_RIME=1
+DO_ZEN=1
+DO_STARSHIP=1
+BACKUP_ROOT=""
+
+usage() {
+  sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+say() {
+  printf '%s\n' "$*"
+}
+
+run() {
+  if ((DRY_RUN)); then
+    printf '[dry-run]'
+    printf ' %q' "$@"
+    printf '\n'
+  else
+    "$@"
+  fi
+}
+
+ensure_backup_root() {
+  if [[ -z $BACKUP_ROOT ]]; then
+    BACKUP_ROOT="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
+  fi
+}
+
+# 把目标移动进备份，适合会被我们替换成符号链接的目标。
+backup_target() {
+  local target="$1"
+  [[ -e $target || -L $target ]] || return 0
+  ensure_backup_root
+  local rel="${target#"$HOME"/}"
+  local dest="$BACKUP_ROOT/files/$rel"
+  if ((DRY_RUN)); then
+    say "[dry-run] 备份 $target -> $dest"
+    return 0
+  fi
+  mkdir -p "$(dirname "$dest")"
+  mv "$target" "$dest"
+}
+
+# 只复制备份，保留原文件；适合 .bashrc、user.js 这种需要追加内容的文件。
+backup_copy() {
+  local target="$1"
+  [[ -e $target ]] || return 0
+  ensure_backup_root
+  local rel="${target#"$HOME"/}"
+  local dest="$BACKUP_ROOT/files/$rel"
+  if ((DRY_RUN)); then
+    say "[dry-run] 复制备份 $target -> $dest"
+    return 0
+  fi
+  mkdir -p "$(dirname "$dest")"
+  cp -a "$target" "$dest"
+}
+
+link_target() {
+  local src="$1" dst="$2"
+  local abs
+  abs="$(readlink -f -- "$src")"
+  if [[ -L $dst ]] && [[ "$(readlink -f -- "$dst" 2>/dev/null || true)" == "$abs" ]]; then
+    say "已链接：$dst"
+    return 0
+  fi
+  backup_target "$dst"
+  run mkdir -p "$(dirname "$dst")"
+  run ln -s "$abs" "$dst"
+  say "链接：$dst -> $abs"
+}
+
+copy_asset() {
+  local src="$1" dst="$2"
+  if [[ -f $src && -f $dst ]] && cmp -s "$src" "$dst"; then
+    say "未变化：$dst"
+    return 0
+  fi
+  if [[ -d $src && -d $dst ]] && diff -qr "$src" "$dst" >/dev/null 2>&1; then
+    say "未变化：$dst"
+    return 0
+  fi
+  backup_target "$dst"
+  run mkdir -p "$(dirname "$dst")"
+  run cp -a "$src" "$dst"
+  say "安装：$dst"
+}
+
+kwrite() {
+  if command -v kwriteconfig6 >/dev/null 2>&1; then
+    run kwriteconfig6 "$@" || say "警告：kwriteconfig6 失败（可稍后在系统设置里手动设置）"
+  else
+    say "找不到 kwriteconfig6，跳过配置写入。"
+  fi
+}
+
+restore_backup() {
+  local backup="$1"
+  if [[ ! -d "$backup/files" ]]; then
+    say "不是有效的备份目录：$backup"
+    exit 1
+  fi
+  say "从 $backup 恢复..."
+  local src dst rel
+  # 递归找到备份里的每一个路径；如果当前目标已经变成我们创建的符号链接，
+  # 先移除它，避免 cp 把原来的真实目录写进链接目标。
+  while IFS= read -r -d '' src; do
+    rel="${src#"$backup/files"/}"
+    dst="$HOME/$rel"
+    if [[ -L $dst ]]; then
+      run rm -f "$dst"
+    fi
+  done < <(find "$backup/files" -mindepth 1 -print0)
+  run cp -a "$backup/files/." "$HOME/"
+  say "恢复完成。部分正在运行的程序需要你自己重启。"
+}
+
+while (($#)); do
+  case "$1" in
+    --dry-run) DRY_RUN=1 ;;
+    --restore)
+      [[ $# -ge 2 ]] || { say "--restore 需要备份目录"; exit 1; }
+      RESTORE_DIR="$2"
+      shift
+      ;;
+    --no-kde) DO_KDE=0 ;;
+    --no-konsole) DO_KONSOLE=0 ;;
+    --no-yakuake) DO_YAKUAKE=0 ;;
+    --no-rime) DO_RIME=0 ;;
+    --no-zen) DO_ZEN=0 ;;
+    --no-starship) DO_STARSHIP=0 ;;
+    -h|--help) usage; exit 0 ;;
+    *) say "未知参数：$1"; usage; exit 1 ;;
+  esac
+  shift
+done
+
+if [[ -n $RESTORE_DIR ]]; then
+  restore_backup "$RESTORE_DIR"
+  exit 0
+fi
+
+say "仓库：$REPO_ROOT"
+((DRY_RUN)) && say "模式：dry-run（只打印，不修改）"
+
+# --- 基础编辑器 -------------------------------------------------------------
+link_target "$REPO_ROOT/nvim" "$HOME/.config/nvim"
+link_target "$REPO_ROOT/vim/.vimrc" "$HOME/.vimrc"
+
+# --- Starship ---------------------------------------------------------------
+if ((DO_STARSHIP)); then
+  link_target "$REPO_ROOT/ricing/starship/starship.toml" "$HOME/.config/starship.toml"
+  if command -v starship >/dev/null 2>&1; then
+    bashrc="$HOME/.bashrc"
+    marker="# >>> dotfiles starship >>>"
+    if grep -qF "$marker" "$bashrc" 2>/dev/null; then
+      say "Starship 已在 .bashrc 中初始化。"
+    else
+      backup_copy "$bashrc"
+      if ((DRY_RUN)); then
+        say "[dry-run] 向 $bashrc 追加 Starship 初始化块"
+      else
+        {
+          printf '\n%s\n' "$marker"
+          printf '%s\n' 'eval "$(starship init bash)"'
+          printf '%s\n' '# <<< dotfiles starship <<<'
+        } >>"$bashrc"
+        say "已向 .bashrc 追加 Starship 初始化。"
+      fi
+    fi
+  else
+    say "未安装 starship，跳过 shell 提示符；先运行：sudo apt install starship"
+  fi
+fi
+
+# --- KDE 全局配色 -----------------------------------------------------------
+if ((DO_KDE)); then
+  copy_asset "$REPO_ROOT/ricing/kde/CatppuccinFrappeBlue.colors" \
+    "$HOME/.local/share/color-schemes/CatppuccinFrappeBlue.colors"
+  backup_copy "$HOME/.config/kdeglobals"
+  if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+    if ! run plasma-apply-colorscheme CatppuccinFrappeBlue; then
+      say "plasma-apply-colorscheme 失败，改用 kwriteconfig6 写入。"
+      kwrite --file "$HOME/.config/kdeglobals" --group General --key ColorScheme CatppuccinFrappeBlue
+    fi
+  else
+    kwrite --file "$HOME/.config/kdeglobals" --group General --key ColorScheme CatppuccinFrappeBlue
+  fi
+  say "KDE 配色已设置为 Catppuccin Frappe Blue（Breeze 窗口装饰/图标保持不变）。"
+fi
+
+# --- Konsole ---------------------------------------------------------------
+if ((DO_KONSOLE)); then
+  copy_asset "$REPO_ROOT/ricing/konsole/catppuccin-frappe-transparent.colorscheme" \
+    "$HOME/.local/share/konsole/catppuccin-frappe-transparent.colorscheme"
+  copy_asset "$REPO_ROOT/ricing/konsole/ning.profile" \
+    "$HOME/.local/share/konsole/ning.profile"
+  backup_copy "$HOME/.config/konsolerc"
+  kwrite --file "$HOME/.config/konsolerc" --group "Desktop Entry" --key DefaultProfile "ning.profile"
+  say "Konsole 已安装透明 Frappé 方案与 ning 配置；新开窗口生效。"
+fi
+
+# --- Yakuake（可选，未安装就跳过） ------------------------------------------
+if ((DO_YAKUAKE)); then
+  if command -v yakuake >/dev/null 2>&1; then
+    backup_copy "$HOME/.config/yakuakerc"
+    kwrite --file "$HOME/.config/yakuakerc" --group "Desktop Entry" --key DefaultProfile "ning.profile"
+    say "Yakuake 已指向 ning.profile；重启 Yakuake 后生效。"
+  else
+    say "未安装 Yakuake，跳过。安装后重跑本脚本即可。"
+  fi
+fi
+
+# --- fcitx5 / Rime ----------------------------------------------------------
+if ((DO_RIME)); then
+  copy_asset "$REPO_ROOT/ricing/fcitx5/catppuccin-frappe-blue" \
+    "$HOME/.local/share/fcitx5/themes/catppuccin-frappe-blue"
+  copy_asset "$REPO_ROOT/ricing/fcitx5/classicui.conf" \
+    "$HOME/.config/fcitx5/conf/classicui.conf"
+  say "Rime 皮肤与候选框配置已安装；执行 fcitx5 -r 或注销重登生效。"
+fi
+
+# --- Zen Browser ------------------------------------------------------------
+if ((DO_ZEN)); then
+  zen_root="$HOME/.var/app/app.zen_browser.zen/.zen"
+  if [[ -d $zen_root ]]; then
+    zen_profile="$(find "$zen_root" -maxdepth 2 -name prefs.js -printf '%h\n' 2>/dev/null | head -n 1)"
+    if [[ -n $zen_profile ]]; then
+      chrome="$zen_profile/chrome"
+      run mkdir -p "$chrome"
+      copy_asset "$REPO_ROOT/ricing/zen/userChrome.css" "$chrome/userChrome.css"
+      copy_asset "$REPO_ROOT/ricing/zen/userContent.css" "$chrome/userContent.css"
+      copy_asset "$REPO_ROOT/ricing/zen/zen-logo-frappe.svg" "$chrome/zen-logo-frappe.svg"
+      userjs="$zen_profile/user.js"
+      pref='user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+      if [[ -f $userjs ]] && grep -qF 'toolkit.legacyUserProfileCustomizations.stylesheets' "$userjs"; then
+        say "Zen 的 user.js 已包含样式开关。"
+      else
+        backup_copy "$userjs"
+        if ((DRY_RUN)); then
+          say "[dry-run] 向 $userjs 追加样式开关"
+        else
+          printf '%s\n' "$pref" >>"$userjs"
+          say "已向 Zen 的 user.js 追加样式开关。"
+        fi
+      fi
+      say "Zen 主题已安装到：$chrome（重启 Zen 生效）。"
+    else
+      say "找到 Zen 目录但没找到 profile，跳过。"
+    fi
+  else
+    say "未找到 Zen Flatpak 目录，跳过。"
+  fi
+fi
+
+say ""
+say "完成。需要你自己执行/重启的部分："
+say "  - 重启 Konsole / Yakuake / Zen / fcitx5（fcitx5 -r）"
+say "  - 如果还没装：sudo apt install starship yakuake"
+say "  - 回滚：./install.sh --restore $BACKUP_ROOT"

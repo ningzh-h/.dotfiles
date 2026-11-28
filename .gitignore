@@ -1,0 +1,6 @@
+*~
+*.swp
+*.swo
+*.tmp
+.netrwhist
+.DS_Store

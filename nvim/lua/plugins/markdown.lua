@@ -1,14 +1,20 @@
 return {
-    -- Markdown support
-	{ "preservim/vim-markdown", ft = { "markdown" } },
-	-- Markdown previewer
-	{
-		"iamcco/markdown-preview.nvim",
-		cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-		ft = { "markdown" },
-		build = function()
-			vim.fn["mkdp#util#install"]()
-		end,
-        lazy = true, 
-	},
+  "MeanderingProgrammer/render-markdown.nvim",
+  ft = "markdown",
+  dependencies = {
+    "nvim-treesitter/nvim-treesitter",
+    "nvim-tree/nvim-web-devicons",
+  },
+  keys = {
+    { "<leader>mp", "<cmd>RenderMarkdown toggle<CR>", ft = "markdown", desc = "Markdown 渲染开关" },
+    { "<leader>mP", "<cmd>RenderMarkdown preview<CR>", ft = "markdown", desc = "Markdown 侧边预览" },
+  },
+  opts = {
+    render_modes = { "n", "c", "t" },
+    max_file_size = 10.0,
+    debounce = 100,
+    latex = { enabled = false },
+    heading = { sign = false },
+    anti_conceal = { enabled = true },
+  },
 }

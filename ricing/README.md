@@ -1,0 +1,21 @@
+# Ricing assets
+
+这些文件是安装到用户目录的“素材”，由根目录 `install.sh` 复制或链接。
+
+| 目录 | 来源 | 说明 |
+| --- | --- | --- |
+| `kde/` | [catppuccin/kde](https://github.com/catppuccin/kde) | 官方 `CatppuccinFrappeBlue.colors`，未改色值 |
+| `konsole/` | 同上 | 官方 Frappé 方案；仅把 `Blur` 设为 `true`、`Opacity` 设为 `0.90`，并新增 `ning.profile` |
+| `fcitx5/` | [catppuccin/fcitx5](https://github.com/catppuccin/fcitx5) | Frappé Blue 皮肤；字体改为 Noto Sans CJK SC 13，启用圆角面板/高亮 |
+| `starship/` | [starship.rs](https://starship.rs/presets/catppuccin-powerline) | Catppuccin Powerline 预设；palette 改为 `catppuccin_frappe` |
+| `zen/` | [catppuccin/zen-browser](https://github.com/catppuccin/zen-browser) | Frappé Blue 的 userChrome/userContent/logo |
+
+## 许可
+
+Catppuccin 相关素材均为 MIT License，版权归 Catppuccin 贡献者所有。Starship 预设随 Starship 项目发布（ISC License）。本仓库只做个人配置整合，不主张这些素材的版权。
+
+## 维护约定
+
+- 不在安装后的目标目录里直接改；改这里，再跑 `./install.sh`。
+- `kde/` 只放配色方案；不引入完整全局主题、Aurorae 窗口装饰、图标或光标，保持可回退。
+- 换主题时优先替换 `ricing/` 下对应文件，并同步更新 `install.sh` 里的文件名。
