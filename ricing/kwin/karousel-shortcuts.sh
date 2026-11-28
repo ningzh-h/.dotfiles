@@ -1,23 +1,37 @@
 #!/usr/bin/env bash
-# Apply a conflict-free Karousel keymap.
+# Apply a small, conflict-free Karousel keymap.
 #
-# KDE's defaults already own Meta+A/D/W/S, Meta+numbers, Meta+R,
-# Meta+Home/End, Meta+Shift+S, etc.  Karousel's defaults therefore either
-# trigger KDE actions or are silently unregistered.  This script moves the
-# commonly used Karousel actions to Meta+Ctrl/Alt/Shift combinations that
-# are not claimed by KDE (verified with isGlobalShortcutAvailable).
+# KDE already owns Meta+A/D/W/S, Meta+numbers, Meta+R, Meta+Shift+S, etc.
+# Karousel's default bindings therefore either trigger KDE actions or are
+# silently dropped.  This script keeps only the everyday actions:
+#
+#   focus:        Meta+Ctrl+H/J/K/L
+#   move window:  Meta+Shift+H/J/K/L
+#   move column:  Meta+Alt+H/L
+#   start/end:    Meta+Alt+Comma/Period
+#   scroll:       Meta+Alt+A/D
+#   floating:     Meta+Space (KDE/Karousel default, untouched)
+#
+# Width cycling, stacking, squeezing, centring, screen switch and the
+# number-row jumps are deliberately unbound.  They either need a column
+# indicator or add shortcuts this setup does not use.
+#
+# Meta+Alt+L is owned by KDE's keyboard-layout switcher.  This machine has
+# only the `us` layout, so that shortcut is useless here; the script removes
+# it (with a backup of kglobalshortcutsrc) and gives L to Karousel.  If you
+# later add a second layout, rebind the layout switcher in System Settings.
 #
 # Usage:
 #   ./karousel-shortcuts.sh             apply
 #   ./karousel-shortcuts.sh --dry-run   print only
 #
-# It is safe to re-run: existing matching bindings are left alone.
+# Safe to re-run: identical bindings are left alone.
 set -euo pipefail
 
 DRY_RUN=0
 case ${1:-} in
   --dry-run) DRY_RUN=1 ;;
-  -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
   "") ;;
   *) echo "未知参数：$1" >&2; exit 1 ;;
 esac
@@ -36,9 +50,6 @@ command -v dbus-send >/dev/null 2>&1 || {
 }
 
 # action|sequence|QKeySequence integer
-# Digits mean the top-row number keys.  The space and arrow keys are
-# intentionally avoided: Home/End/PageUp/PageDown are far away on many
-# laptops, and the number row is already used by KDE for task switching.
 read -r -d '' MAPPING <<'EOF' || true
 karousel-focus-left|Meta+Ctrl+H|335544392
 karousel-focus-right|Meta+Ctrl+L|335544396
@@ -48,40 +59,18 @@ karousel-window-move-left|Meta+Shift+H|301989960
 karousel-window-move-right|Meta+Shift+L|301989964
 karousel-window-move-up|Meta+Shift+K|301989963
 karousel-window-move-down|Meta+Shift+J|301989962
-karousel-column-move-left|Meta+Alt+Shift+H|436207688
-karousel-column-move-right|Meta+Alt+Shift+L|436207692
-karousel-column-toggle-stacked|Meta+Alt+X|402653272
-karousel-cycle-preset-widths|Meta+Alt+Shift+R|436207698
-karousel-cycle-preset-widths-reverse|Meta+Alt+Shift+E|436207685
-karousel-column-width-maximize|Meta+Alt+M|402653261
-karousel-column-width-minimize|Meta+Alt+Shift+M|436207693
-karousel-grid-scroll-start|Meta+Alt+Shift+A|436207681
-karousel-grid-scroll-end|Meta+Alt+Shift+D|436207684
+karousel-column-move-left|Meta+Alt+H|402653256
+karousel-column-move-right|Meta+Alt+L|402653260
 karousel-focus-start|Meta+Alt+Comma|402653228
 karousel-focus-end|Meta+Alt+Period|402653230
-karousel-columns-squeeze-left|Meta+Alt+Q|402653265
-karousel-columns-squeeze-right|Meta+Alt+E|402653253
-karousel-focus-1|Meta+Alt+1|402653233
-karousel-focus-2|Meta+Alt+2|402653234
-karousel-focus-3|Meta+Alt+3|402653235
-karousel-focus-4|Meta+Alt+4|402653236
-karousel-focus-5|Meta+Alt+5|402653237
-karousel-focus-6|Meta+Alt+6|402653238
-karousel-focus-7|Meta+Alt+7|402653239
-karousel-focus-8|Meta+Alt+8|402653240
-karousel-focus-9|Meta+Alt+9|402653241
-karousel-column-move-to-column-1|Meta+Alt+Shift+1|436207665
-karousel-column-move-to-column-2|Meta+Alt+Shift+2|436207666
-karousel-column-move-to-column-3|Meta+Alt+Shift+3|436207667
-karousel-column-move-to-column-4|Meta+Alt+Shift+4|436207668
-karousel-column-move-to-column-5|Meta+Alt+Shift+5|436207669
-karousel-column-move-to-column-6|Meta+Alt+Shift+6|436207670
-karousel-column-move-to-column-7|Meta+Alt+Shift+7|436207671
-karousel-column-move-to-column-8|Meta+Alt+Shift+8|436207672
-karousel-column-move-to-column-9|Meta+Alt+Shift+9|436207673
+karousel-grid-scroll-left-column|Meta+Alt+A|402653249
+karousel-grid-scroll-right-column|Meta+Alt+D|402653252
 EOF
 
-# Read the third field (label) from the existing KGlobalAccel entry.
+# Actions we intentionally keep.  Everything else under `karousel-*` is
+# unbound so old bindings do not linger in kglobalshortcutsrc.
+KEEP=" karousel-focus-left karousel-focus-right karousel-focus-up karousel-focus-down karousel-window-move-left karousel-window-move-right karousel-window-move-up karousel-window-move-down karousel-column-move-left karousel-column-move-right karousel-focus-start karousel-focus-end karousel-grid-scroll-left-column karousel-grid-scroll-right-column karousel-window-toggle-floating "
+
 label_for() {
   local action="$1" line label
   line=$(grep -m1 "^${action}=" "$CFG" || true)
@@ -92,11 +81,17 @@ label_for() {
 }
 
 query_shortcut() {
-  local action="$1" label="$2" out
-  out=$(dbus-send --session --print-reply \
+  local action="$1" label="$2"
+  dbus-send --session --print-reply \
     --dest=org.kde.kglobalaccel /kglobalaccel \
     org.kde.KGlobalAccel.shortcut \
-    "array:string:${COMPONENT},${action},${COMPONENT_LABEL},${label}" 2>/dev/null || true)
+    "array:string:${COMPONENT},${action},${COMPONENT_LABEL},${label}" 2>/dev/null ||
+    true
+}
+
+query_code() {
+  local action="$1" label="$2" out
+  out=$(query_shortcut "$action" "$label")
   grep -o 'int32 [0-9]*' <<<"$out" | head -1 | awk '{print $2}'
 }
 
@@ -120,8 +115,6 @@ set_shortcut() {
   [[ ${got:-} == "$code" ]]
 }
 
-# Direct fallback for a fresh install where KWin/Karousel has not registered
-# its actions yet (they are loaded at login).
 write_config_fallback() {
   local action="$1" label="$2" seq="$3"
   command -v kwriteconfig6 >/dev/null 2>&1 || return 1
@@ -133,11 +126,77 @@ write_config_fallback() {
     "${seq},none,${label}"
 }
 
+unbind_action() {
+  local action="$1" label current out
+  label=$(label_for "$action" || true)
+  [[ -n $label ]] || label="Karousel"
+  current=$(query_code "$action" "$label" || true)
+  [[ -n $current ]] || return 0
+
+  if ((DRY_RUN)); then
+    echo "[dry-run] UNBIND $action"
+    return 0
+  fi
+
+  out=$(dbus-send --session --print-reply \
+    --dest=org.kde.kglobalaccel /kglobalaccel \
+    org.kde.KGlobalAccel.setShortcut \
+    "array:string:${COMPONENT},${action},${COMPONENT_LABEL},${label}" \
+    array:int32: uint32:4 2>/dev/null || true)
+  if grep -q 'int32' <<<"$out"; then
+    echo "FAIL  $action：无法解绑" >&2
+    return 1
+  fi
+  if command -v kwriteconfig6 >/dev/null 2>&1; then
+    kwriteconfig6 --file "$CFG" --group "$COMPONENT" --key "$action" \
+      "none,none,${label}"
+  fi
+  echo "OFF   $action"
+}
+
+# KDE's keyboard-layout switcher owns Meta+Alt+L.  With a single `us`
+# layout it does nothing, so free it for Karousel's move-column-right.
+unbind_kde_layout_switch() {
+  local id current
+  id="array:string:KDE Keyboard Layout Switcher,Switch to Last-Used Keyboard Layout,键盘布局切换器,切换到上次使用过的键盘布局"
+  current=$(dbus-send --session --print-reply \
+    --dest=org.kde.kglobalaccel /kglobalaccel \
+    org.kde.KGlobalAccel.shortcut "$id" 2>/dev/null || true)
+  grep -q 'int32' <<<"$current" || return 0
+
+  if ((DRY_RUN)); then
+    echo "[dry-run] UNBIND KDE Keyboard Layout Switcher: Switch to Last-Used Keyboard Layout"
+    return 0
+  fi
+
+  dbus-send --session --print-reply \
+    --dest=org.kde.kglobalaccel /kglobalaccel \
+    org.kde.KGlobalAccel.setShortcut "$id" array:int32: uint32:4 >/dev/null 2>&1 || true
+  if command -v kwriteconfig6 >/dev/null 2>&1; then
+    kwriteconfig6 --file "$CFG" --group "KDE Keyboard Layout Switcher" \
+      --key "Switch to Last-Used Keyboard Layout" \
+      "none,none,切换到上次使用过的键盘布局"
+  fi
+  echo "OFF   KDE keyboard layout switch (Meta+Alt+L)"
+}
+
 if ((DRY_RUN)); then
   echo "[dry-run] 目标文件：$CFG"
 else
   cp -a "$CFG" "${CFG}.bak-$(date +%Y%m%d-%H%M%S)"
 fi
+
+# Remove bindings that are not part of the small map.  This also cleans up
+# the old 30+ shortcut version of this script.
+while IFS= read -r action; do
+  [[ -n $action ]] || continue
+  case $KEEP in
+    *" $action "*) ;;
+    *) unbind_action "$action" || true ;;
+  esac
+done < <(grep -o '^karousel-[A-Za-z0-9-]*' "$CFG" | sort -u)
+
+unbind_kde_layout_switch
 
 changed=0
 while IFS='|' read -r action seq code; do
@@ -148,7 +207,7 @@ while IFS='|' read -r action seq code; do
     continue
   fi
 
-  current=$(query_shortcut "$action" "$label" || true)
+  current=$(query_code "$action" "$label" || true)
   if [[ $current == "$code" ]]; then
     echo "OK    $action = $seq"
     continue

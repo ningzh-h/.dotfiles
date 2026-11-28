@@ -197,7 +197,7 @@ ricing/
 
 ## KWin 平铺（Karousel）
 
-已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`，日常操作看 [`ricing/kwin/CHEATSHEET.md`](ricing/kwin/CHEATSHEET.md)。install.sh 会把四边 `gapsOuter*` 设为 `0`，窗口之间保留 8px，并用 `ricing/kwin/karousel-shortcuts.sh` 把 Karousel 键位重绑到 `Meta+Ctrl/Alt/Shift` 组合，避开 KDE 默认的 `Meta+A/D/W/S`、`Meta+数字`、`Meta+R` 等。
+已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`，日常操作看 [`ricing/kwin/CHEATSHEET.md`](ricing/kwin/CHEATSHEET.md)。install.sh 会把四边 `gapsOuter*` 设为 `0`，窗口之间保留 8px，并用 `ricing/kwin/karousel-shortcuts.sh` 只保留焦点/移动窗口/移动列/首末列/滚动/浮动几组键位，避开 KDE 默认的 `Meta+A/D/W/S`、`Meta+数字`、`Meta+R` 等。数字跳列、列宽、堆叠、挤列、居中、屏幕切换不再绑定；`Meta+Alt+L` 原本被 KDE 键盘布局切换占用，脚本会备份配置后解绑它（本机只有 `us` 布局），把 L 让给“移动列”。
 
 它依赖 `qml6-module-org-kde-notifications`，需要你自己安装：
 
