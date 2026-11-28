@@ -195,7 +195,7 @@ ricing/
 
 ## KWin 平铺（Karousel）
 
-已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。源码与构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`。
+已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`。
 
 它依赖 `qml-module-org-kde-notifications`，需要你自己安装：
 
@@ -222,3 +222,9 @@ sudo apt install qml-module-org-kde-notifications
 - 壁纸、光标、图标、全量 KDE 全局主题暂不纳入，避免一次改太多。
 - 所有 ricing 资产都放在 `ricing/`，方便以后整体替换或单独回退。
 - README 会随配置一起维护；竣工后再整理提交信息放回 GitHub。
+
+### 参考
+
+- [Panel Colorizer](https://github.com/luisbocanegra/plasma-panel-colorizer)：底边 Dock 面板的透明/配色；需要时再引入。
+- [Kvantum](https://github.com/tsujan/Kvantum)：Qt 应用毛玻璃主题引擎；全窗口毛玻璃需要它 + 半透明窗口装饰，当前未启用。
+- [KDE Plasma 6 美化方案](https://blog.sotkg.com/2025/08/kde-customization)、[KDE 终极美化指南](https://hujiekang.top/posts/kde-customization/)：上/下面板布局与 Kvantum 毛玻璃思路。
