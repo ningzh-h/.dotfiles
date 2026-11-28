@@ -250,7 +250,18 @@ if ((DO_KAROUSEL)); then
     for gap in gapsOuterTop gapsOuterBottom gapsOuterLeft gapsOuterRight; do
       kwrite --file "$HOME/.config/kwinrc" --group "Script-karousel" --key "$gap" 0
     done
-    say "Karousel 已安装并启用（外侧 gap=0）；重启 KWin 或注销后生效。"
+    backup_copy "$HOME/.config/kglobalshortcutsrc"
+    if command -v dbus-send >/dev/null 2>&1; then
+      if ((DRY_RUN)); then
+        "$REPO_ROOT/ricing/kwin/karousel-shortcuts.sh" --dry-run || true
+      else
+        "$REPO_ROOT/ricing/kwin/karousel-shortcuts.sh" || \
+          say "快捷键重绑未完全成功；登录后可在仓库里手动运行 ricing/kwin/karousel-shortcuts.sh"
+      fi
+    else
+      say "找不到 dbus-send，跳过 Karousel 快捷键重绑。"
+    fi
+    say "Karousel 已安装并启用（外侧 gap=0，快捷键已避开 KDE 默认）；重启 KWin 或注销后生效。"
   fi
 fi
 

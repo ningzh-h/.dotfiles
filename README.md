@@ -197,7 +197,7 @@ ricing/
 
 ## KWin 平铺（Karousel）
 
-已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`，日常操作看 [`ricing/kwin/CHEATSHEET.md`](ricing/kwin/CHEATSHEET.md)。install.sh 会把四边 `gapsOuter*` 设为 `0`，窗口之间保留 8px。
+已选 Karousel（滚动平铺，单屏横向列，不会自动循环）。构建产物在 `ricing/kwin/karousel/`，说明见 `ricing/kwin/README.md`，日常操作看 [`ricing/kwin/CHEATSHEET.md`](ricing/kwin/CHEATSHEET.md)。install.sh 会把四边 `gapsOuter*` 设为 `0`，窗口之间保留 8px，并用 `ricing/kwin/karousel-shortcuts.sh` 把 Karousel 键位重绑到 `Meta+Ctrl/Alt/Shift` 组合，避开 KDE 默认的 `Meta+A/D/W/S`、`Meta+数字`、`Meta+R` 等。
 
 它依赖 `qml6-module-org-kde-notifications`，需要你自己安装：
 
@@ -206,7 +206,7 @@ sudo apt install qml6-module-org-kde-notifications
 ./install.sh --no-kde --no-konsole --no-yakuake --no-rime --no-zen --no-starship
 ```
 
-装完重启 KWin 或注销。快捷键冲突较多（尤其 `Meta+D/W/S`），需要在系统设置里按自己的习惯重绑；详见 `ricing/kwin/README.md`。
+装完重启 KWin 或注销。若之后 KDE 重置了快捷键，重新运行 `./ricing/kwin/karousel-shortcuts.sh`；KDE 默认键仍然保留，不再和 Karousel 抢。详见 `ricing/kwin/README.md`。
 
 ## 透明与毛玻璃
 
