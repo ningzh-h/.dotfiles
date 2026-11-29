@@ -199,6 +199,8 @@ fi
 # fcitx5 的 ActiveByDefault 是全局的；Konsole/Yakuake 的 shell 启动时单独关掉中文，
 # 这样浏览器/聊天仍可保持中文默认，终端里按 Ctrl+Space 再切中文。
 if ((DO_RIME)); then
+  copy_asset "$REPO_ROOT/ricing/fcitx5/autostart/fcitx5-classicui.desktop" \
+    "$HOME/.config/autostart/fcitx5-classicui.desktop"
   bashrc="$HOME/.bashrc"
   marker="# >>> dotfiles terminal input english >>>"
   if grep -qF "$marker" "$bashrc" 2>/dev/null; then
@@ -211,7 +213,10 @@ if ((DO_RIME)); then
       {
         printf '\n%s\n' "$marker"
         printf '%s\n' 'if command -v fcitx5-remote >/dev/null 2>&1; then'
-        printf '%s\n' '  fcitx5-remote -c >/dev/null 2>&1 || true'
+        printf '%s\n' '  for _ in 1 2 3 4 5 6 7 8 9 10; do'
+        printf '%s\n' '    fcitx5-remote -c >/dev/null 2>&1 && break'
+        printf '%s\n' '    sleep 0.2'
+        printf '%s\n' '  done'
         printf '%s\n' 'fi'
         printf '%s\n' '# <<< dotfiles terminal input english <<<'
       } >>"$bashrc"

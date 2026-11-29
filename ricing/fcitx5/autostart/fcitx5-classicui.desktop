@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Fcitx5 Classic UI
+Comment=Start fcitx5 with classicui and without KDE kimpanel
+Exec=sh -c "sleep 2; exec fcitx5 -d --replace --disable=kimpanel --ui=classicui"
+NoDisplay=true
+X-KDE-autostart-after=panel
+X-KDE-autostart-phase=2
