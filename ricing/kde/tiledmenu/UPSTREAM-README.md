@@ -22,7 +22,7 @@ A menu based on Windows 10's Start Menu.
 
 ## Theming
 
-Read the [theming guide](Theming.md) to develop Desktop/Icon Themes for this widget.
+Read the [theming guide](THEMING.md) to develop Desktop/Icon Themes for this widget.
 
 ## Translating
 
