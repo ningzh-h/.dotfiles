@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 Dolphin 整窗 80% 透明（KWin opacity=20）规则合并进 ~/.config/kwinrulesrc。
+# 把 Dolphin 整窗 80% 不透明（KWin opacityactive=80）规则合并进 ~/.config/kwinrulesrc。
 # 用户级，无需 sudo；--dry-run 只打印不写入。
 set -euo pipefail
 
@@ -7,7 +7,7 @@ REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 RULES="$HOME/.config/kwinrulesrc"
 DRY_RUN=0
 [[ ${1:-} == --dry-run ]] && DRY_RUN=1
-OPACITY="${DOLPHIN_OPACITY:-20}"
+OPACITY="${DOLPHIN_OPACITY:-80}"
 if ! [[ $OPACITY =~ ^[0-9]+$ ]] || (( OPACITY < 1 || OPACITY > 100 )); then
   echo "DOLPHIN_OPACITY 必须是 1-100（不透明度百分比）" >&2
   exit 1

@@ -290,5 +290,5 @@ Exec=sh -c "sleep 12; exec /opt/QQ/qq"
 
 - 本机 KDE Wayland + 150% 缩放；Kvantum 1.1.5 的 `reduce_window_opacity=0` 只把窗口背景画成 alpha，Qt6 窗口表面没有真正 ARGB，Dolphin/Kate 看起来仍然实心。
 - 改 `noninteger_translucency=true` 也没有解决。
-- 用 KWin Window Rule：`ricing/kde/kwin-dolphin-opacity.conf`，`opacityactive=20`（20% 不透明 = 80% 透明）+ `opacityactiverule=2` + `wmclassmatch=2`；重载后重开 Dolphin。整窗透明，但没有 KWin 模糊。
+- 用 KWin Window Rule：`ricing/kde/kwin-dolphin-opacity.conf`，`opacityactive=80`（80% 不透明 = 20% 透明）+ `opacityactiverule=2` + `wmclassmatch=2`；重载后重开 Dolphin。整窗透明，但没有 KWin 模糊。
 - 如果要毛玻璃，需装 Force Blur KWin effect；不要同时叠 Kvantum 和规则到不同透明度，容易过透。
