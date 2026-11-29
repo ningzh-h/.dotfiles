@@ -7,3 +7,6 @@
 
 # 本机路径别名，忽略
 bash/.bash_aliases.local
+
+# 本机 bash 备份（不提交）
+bash/.bash_aliases.bak-*

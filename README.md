@@ -1,6 +1,6 @@
 # dotfiles
 
-ning 的个人配置仓库。当前由 `install.sh` 管理 Neovim、Vim，以及一套 Catppuccin Frappé 的 KDE 桌面 ricing。
+ningzh-h 的个人配置仓库。当前由 `install.sh` 管理 Neovim、Vim，以及一套 Catppuccin Frappé 的 KDE 桌面 ricing。
 
 ## 编辑器定位
 
