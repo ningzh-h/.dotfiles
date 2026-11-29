@@ -273,3 +273,15 @@ Exec=sh -c "sleep 12; exec /opt/QQ/qq"
 - 手工改面板/主题前，至少备份：`plasmashellrc`、`plasma-org.kde.plasma.desktop-appletsrc`、`kglobalshortcutsrc`、`kdeglobals`、`konsolerc`、`kwinrc`、`fcitx5/config`、`fcitx5/conf/classicui.conf`。
 - 所有 ricing 素材以仓库为准；不要直接改 `~/.local/share/konsole/*.colorscheme` 后又忘了同步回 `ricing/konsole/`。
 - 切 Niri/Hyprland 时只需替换 `ricing/kde/` 与 `ricing/kwin/`，其他 ricing/编辑器可复用。
+
+## Modern Flat（2026-11-29）
+
+- 桌面壁纸 01、终端背景 04、锁屏 `YUKI.N> READY?` 都是**本地图片**，不提交公开仓库；路径在 `apply-modern-flat.sh` 顶部。
+- Konsole `Wallpaper=` 必须是绝对路径；写 `file://` 时背景图不加载（本项目实测）。
+- 锁屏要“空屏、点一下才输入密码”：`kscreenlockerrc` 的 `[Greeter] alwaysShowClock=false`、`hideClockWhenIdle=true`、`showMediaControls=false`；壁纸组 `[Greeter][Wallpaper][org.kde.image][General]`。KDE 版本不同可能仍显示用户名/密码框，不能保证完全空白。
+- Papirus/Papirus-Dark 体积约 400MB，Catppuccin GTK 约 270KB；都装到用户目录，不提交仓库。
+- Catppuccin 光标安装到 `~/.local/share/icons/catppuccin-frappe-blue-cursors`，在 `kcminputrc [Mouse]` 设置 32px。
+- Splash 包要放到 `~/.local/share/plasma/look-and-feel/<name>`；不要用 `kpackagetool6 --type Plasma/Theme`，那会装到 `desktoptheme` 并导致 `ksplashqml` 找不到。
+- `Splash.qml` 需要 `images/Logo.png`；缺图时只显示转圈。
+- SDDM 是系统级：`sudo bash ricing/sddm/install-sddm.sh`；会关闭 autologin，安装前备份 `/etc/sddm.conf` 和 `20-kubuntu.conf`。
+- 字体：如果 IBM Plex Sans 未安装，KDE 会回退；先用 `fc-list` 检查。

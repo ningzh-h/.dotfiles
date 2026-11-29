@@ -2,7 +2,7 @@
 # 只做用户级安装：不调用 sudo，不重启任何图形程序。
 # 用法：./install.sh [--dry-run] [--restore <backup>] [--no-kde] [--no-konsole]
 #                    [--no-yakuake] [--no-rime] [--no-zen] [--no-starship] [--no-karousel]
-#                    [--no-panel] [--no-kvantum] [--no-tiledmenu]
+#                    [--no-panel] [--no-kvantum] [--no-tiledmenu] [--no-modern]
 set -euo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,6 +18,7 @@ DO_KAROUSEL=1
 DO_PANEL=1
 DO_KVANTUM=1
 DO_TILEDMENU=1
+DO_MODERN=1
 BACKUP_ROOT=""
 
 usage() {
@@ -151,6 +152,7 @@ while (($#)); do
     --no-panel) DO_PANEL=0 ;;
     --no-kvantum) DO_KVANTUM=0 ;;
     --no-tiledmenu) DO_TILEDMENU=0 ;;
+    --no-modern) DO_MODERN=0 ;;
     -h|--help) usage; exit 0 ;;
     *) say "未知参数：$1"; usage; exit 1 ;;
   esac
@@ -327,6 +329,8 @@ fi
 if ((DO_KONSOLE)); then
   copy_asset "$REPO_ROOT/ricing/konsole/catppuccin-frappe-transparent.colorscheme" \
     "$HOME/.local/share/konsole/catppuccin-frappe-transparent.colorscheme"
+  copy_asset "$REPO_ROOT/ricing/konsole/catppuccin-frappe-terminal.colorscheme" \
+    "$HOME/.local/share/konsole/catppuccin-frappe-terminal.colorscheme"
   copy_asset "$REPO_ROOT/ricing/konsole/ning.profile" \
     "$HOME/.local/share/konsole/ning.profile"
   backup_copy "$HOME/.config/konsolerc"
@@ -413,3 +417,10 @@ say "  - 重启 Konsole / Yakuake / Zen；fcitx5 -r；KWin 重启或注销后 Ka
   - 若刚装 Tiled Menu：在面板编辑模式里替换 Kickoff（本机已替换）"
 say "  - 如果还没装：sudo apt install starship yakuake qml6-module-org-kde-notifications"
 say "  - 回滚：./install.sh --restore $BACKUP_ROOT"
+
+# --- Modern Flat（壁纸/字体/图标/光标/锁屏/GTK/splash） ------------------
+if ((DO_MODERN)) && [[ -x $REPO_ROOT/ricing/apply-modern-flat.sh ]]; then
+  args=()
+  ((DRY_RUN)) && args+=(--dry-run)
+  "$REPO_ROOT/ricing/apply-modern-flat.sh" "${args[@]}"
+fi

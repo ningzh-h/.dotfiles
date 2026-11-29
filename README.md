@@ -55,12 +55,15 @@ npm install -g tree-sitter-cli@0.25.10
 ./install.sh --no-panel       # 不改底部面板
 ./install.sh --no-tiledmenu   # 不改 Tiled Menu
 ./install.sh --no-kvantum     # 不启用 Qt 应用玻璃
+./install.sh --no-modern      # 不改 Modern Flat 外观
 ```
 
 需要你手动执行的系统级步骤：
 
 ```bash
 sudo apt install starship yakuake
+# SDDM 主题（会关闭 autologin，需要 sudo）
+sudo bash ricing/sddm/install-sddm.sh
 ```
 
 重启 Konsole / Yakuake / Zen，或执行 `fcitx5 -r` 让输入法皮肤生效。
@@ -83,6 +86,24 @@ Mason 里装 README 列出的 9 个服务器。当前机器已经装好，不需
 ```bash
 ./install.sh --restore ~/.dotfiles-backup-<时间戳>
 ```
+
+## Modern Flat 外观
+
+当前视觉基线是 **Modern Flat / Fluent + Catppuccin Frappé**，用户级配置由 `ricing/apply-modern-flat.sh` 负责，`install.sh` 末尾会自动调用（`--no-modern` 可跳过）。
+
+| 层 | 当前值 |
+| --- | --- |
+| 桌面壁纸 | `01-starry-blue.jpg`（深蓝星空；本地素材，不入库） |
+| 终端 | Konsole/Yakuake 用 `04-megumin-gray.webp` 作独立背景；`catppuccin-frappe-terminal.colorscheme`，`Opacity=0.85`、`Blur=true`、`WallpaperOpacity=0.55`、Hack 12 |
+| UI 字体 | IBM Plex Sans 11；面板时钟 IBM Plex Sans 14/600 |
+| 图标 | Papirus-Dark（本地安装） |
+| 光标 | Catppuccin Frappé Blue 32px |
+| 锁屏 | 黑底 `YUKI.N> READY?` 空屏；无时钟/媒体控件，点击后才显示密码框 |
+| GTK | Catppuccin Frappé Blue |
+| Splash | Catppuccin Frappé Blue（`ksplashqml`） |
+| SDDM | Catppuccin Frappé Blue；`ricing/sddm/install-sddm.sh` 安装并关闭 autologin |
+
+`ricing/apply-modern-flat.sh` 只改用户级文件，不 sudo、不重启；壁纸/图标/字体/终端背景是本地图片与主题，不提交到公开仓库。SDDM 属于系统级，脚本需要你手动执行。
 
 ## Neovim
 
