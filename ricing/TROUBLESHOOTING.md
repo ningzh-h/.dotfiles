@@ -292,3 +292,17 @@ Exec=sh -c "sleep 12; exec /opt/QQ/qq"
 - 改 `noninteger_translucency=true` 也没有解决。
 - 用 KWin Window Rule：`ricing/kde/kwin-dolphin-opacity.conf`，`opacityactive=80`（80% 不透明 = 20% 透明）+ `opacityactiverule=2` + `wmclassmatch=2`；重载后重开 Dolphin。整窗透明，但没有 KWin 模糊。
 - 如果要毛玻璃，需装 Force Blur KWin effect；不要同时叠 Kvantum 和规则到不同透明度，容易过透。
+
+## 锁屏壁纸不生效（KConfig 嵌套组）
+
+`kscreenlockerrc` 的壁纸组是 `[Greeter][Wallpaper][org.kde.image][General]`。
+写配置时必须逐级传 `--group`：
+
+```bash
+kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper \
+  --group org.kde.image --group General --key Image "file:///path/to.jpg"
+```
+
+不要写成单个 `--group 'Greeter][Wallpaper][org.kde.image][General'`；那会生成
+`[Greeter\x5d\x5bWallpaper...]` 这种转义组，锁屏读不到，看起来仍是 Kubuntu 默认壁纸。
+`ricing/apply-modern-flat.sh` 已改用 `kw_nested` 修复。

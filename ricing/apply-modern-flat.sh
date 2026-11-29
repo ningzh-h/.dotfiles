@@ -22,6 +22,15 @@ kw() { # file group key value
     kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"
   fi
 }
+kw_nested() { # file key value group...
+  local file="$1" key="$2" val="$3"; shift 3
+  local args=(--file "$file")
+  local g
+  for g in "$@"; do args+=(--group "$g"); done
+  if ((DRY)); then say "[dry-run] kwriteconfig6 $file $* $key=$val"; else
+    kwriteconfig6 "${args[@]}" --key "$key" "$val"
+  fi
+}
 
 WP="$HOME/Pictures/ricing-shortlist/01-starry-blue.jpg"
 LOCK_WP="$HOME/Pictures/Collections/凉宫春日/wallhaven-e43634.png"
@@ -44,8 +53,8 @@ kw "$HOME/.config/kdeglobals" WM activeFont "$FONT"
 
 backup "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 for kv in 'fontFamily=IBM Plex Sans' 'fontSize=14' 'fontWeight=600'; do
-  kw "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" \
-    'Containments][27][Applets][28][Configuration][General' "${kv%%=*}" "${kv#*=}"
+  kw_nested "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" \
+    "${kv%%=*}" "${kv#*=}" Containments 27 Applets 28 Configuration General
 done
 
 backup "$HOME/.config/kscreenlockerrc"
@@ -54,11 +63,10 @@ kw "$HOME/.config/kscreenlockerrc" Greeter hideClockWhenIdle true
 kw "$HOME/.config/kscreenlockerrc" Greeter showMediaControls false
 if [[ -f $LOCK_WP ]]; then
   for k in Image PreviewImage; do
-    kw "$HOME/.config/kscreenlockerrc" \
-      'Greeter][Wallpaper][org.kde.image][General' "$k" "file://$LOCK_WP"
+    kw_nested "$HOME/.config/kscreenlockerrc" "$k" "file://$LOCK_WP" Greeter Wallpaper org.kde.image General
   done
-  kw "$HOME/.config/kscreenlockerrc" 'Greeter][Wallpaper][org.kde.image][General' DynamicMode 0
-  kw "$HOME/.config/kscreenlockerrc" 'Greeter][Wallpaper][org.kde.image][General' FillMode 2
+  kw_nested "$HOME/.config/kscreenlockerrc" DynamicMode 0 Greeter Wallpaper org.kde.image General
+  kw_nested "$HOME/.config/kscreenlockerrc" FillMode 2 Greeter Wallpaper org.kde.image General
 else
   say "缺少锁屏壁纸 $LOCK_WP，跳过锁屏图。"
 fi
