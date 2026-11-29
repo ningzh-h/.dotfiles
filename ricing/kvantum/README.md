@@ -57,3 +57,5 @@ Dolphin/Kate 的整窗仍可能看起来实心；这是 Kvantum 只给窗口背�
 - 应用到 `~/.config/kwinrulesrc` 后 `qdbus6 org.kde.KWin /KWin reconfigure`，重开 Dolphin。
 
 这个方案是整窗透明度，不是真模糊；标准 KWin blur 不会自动给强制透明的窗口加模糊。要毛玻璃需要另装 Force Blur 类 KWin effect。
+
+改数值：`DOLPHIN_OPACITY=30 ./ricing/kde/apply-dolphin-opacity.sh`（30 = 30% 不透明 = 70% 透明）。

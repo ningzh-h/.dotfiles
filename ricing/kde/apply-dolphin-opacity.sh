@@ -7,21 +7,27 @@ REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 RULES="$HOME/.config/kwinrulesrc"
 DRY_RUN=0
 [[ ${1:-} == --dry-run ]] && DRY_RUN=1
+OPACITY="${DOLPHIN_OPACITY:-20}"
+if ! [[ $OPACITY =~ ^[0-9]+$ ]] || (( OPACITY < 1 || OPACITY > 100 )); then
+  echo "DOLPHIN_OPACITY 必须是 1-100（不透明度百分比）" >&2
+  exit 1
+fi
 
-python3 - "$RULES" "$DRY_RUN" <<'PY'
+python3 - "$RULES" "$DRY_RUN" "$OPACITY" <<'PY'
 import pathlib, re, sys, time
 
 path = pathlib.Path(sys.argv[1])
 dry = sys.argv[2] == "1"
+opacity = sys.argv[3]
 text = path.read_text() if path.exists() else ""
 lines = text.splitlines()
 
 # 找到/更新 Dolphin 规则
 want = {
     "Description": "Dolphin translucency",
-    "opacityactive": "20",
+    "opacityactive": opacity,
     "opacityactiverule": "2",
-    "opacityinactive": "20",
+    "opacityinactive": opacity,
     "opacityinactiverule": "2",
     "types": "1",
     "wmclass": "dolphin",
