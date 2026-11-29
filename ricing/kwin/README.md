@@ -60,6 +60,16 @@ kpackagetool6 --type=KWin/Script --remove=karousel
 
 KDE 默认的 `Meta+A/D/W/S`、`Meta+数字`、`Meta+R`、`Meta+Home/End` 仍然归 KDE。`Meta+Alt+L` 与 KDE 键盘布局切换冲突，但本机只有 `us` 布局；脚本会备份配置后解绑该 KDE 快捷键，把 L 让给“移动列”。重绑脚本是 `karousel-shortcuts.sh`，可重复运行。
 
+## 踩坑记录
+
+- 依赖是 `qml6-module-org-kde-notifications`（Qt6），不是旧的 `qml-module-org-kde-notifications`；装错会加载失败。
+- 默认 `gapsOuter*=16`，两侧会有很宽的边；要 0 需写 `[Script-karousel]` 并重载/注销，`install.sh` 已处理。
+- KDE 默认快捷键抢走 `Meta+A/D/W/S`、`Meta+数字`、`Meta+R`、`Meta+Home/End`；用 `karousel-shortcuts.sh` 重绑，改完要重载 KWin/KGlobalAccel。
+- `Meta+Alt+L` 原本是 KDE “切换上次键盘布局”；本机只有 `us` 布局，脚本备份后解绑，把 L 让给“移动列”。多布局用户改别的键。
+- 滚到头不会循环，会在边缘停住；用首/末列键跳。
+- 新 Konsole 变窄是列模型，不是 bug；用 `Meta+Alt+=/-`、鼠标拖或 window rule。
+- 完整记录：[`../TROUBLESHOOTING.md`](../TROUBLESHOOTING.md)。
+
 ## 备注
 
 - 之前也评估过 Polonium（动态平铺）和 Krohnkite（仓库已不可用）；当前选 Karousel 是因为单屏滚动 + 简单的列模型更适合这台 2560x1600。

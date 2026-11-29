@@ -8,12 +8,20 @@
 | `kde/panel-layout.md` | 本机布局记录 | 底栏 Quicklaunch + 右侧时钟/托盘；含手动复现步骤 |
 | `kde/panel-right.conf` | 本机右侧面板快照 | Panel 27：右侧竖条、厚度 48、Auto Hide、时钟/托盘 |
 | `kde/tiledmenu/settings.conf` | 本机 Tiled Menu 配置 | 侧栏底色/透明 tile/圆角/弹窗尺寸；`tileModel` 由 `tile-layout.json` 生成 |
-| `konsole/` | 同上 | 官方 Frappé 方案；仅把 `Blur` 设为 `true`、`Opacity` 设为 `0.75`，并新增 `ning.profile` |
-| `fcitx5/` | [catppuccin/fcitx5](https://github.com/catppuccin/fcitx5) | Frappé Blue 皮肤；字体改为 Noto Sans CJK SC 13，启用圆角面板/高亮 |
-| `starship/` | [starship.rs](https://starship.rs/presets/catppuccin-powerline) | Catppuccin Powerline 预设；palette 改为 `catppuccin_frappe` |
+| `konsole/` | 本机配置 | 官方 Frappé 方案；`Blur=true`、`Opacity=0.75`，并新增 `ning.profile` |
+| `fcitx5/` | [catppuccin/fcitx5](https://github.com/catppuccin/fcitx5) | Frappé Blue 皮肤；字体 Noto Sans CJK SC 13；当前白色候选窗是客户端侧，见 README |
+| `starship/` | [starship.rs](https://starship.rs/presets/catppuccin-powerline) | Catppuccin Powerline 预设；palette 改为 `catppuccin_frappe`；已移除 1.22.1 不支持的 jj 模块 |
 | `zen/` | [catppuccin/zen-browser](https://github.com/catppuccin/zen-browser) | Frappé Blue 的 userChrome/userContent/logo |
+| `yakuake/` | 本机配置 | Yakuake 自启 desktop 文件 |
 | `kwin/` | [peterfajdiga/karousel](https://github.com/peterfajdiga/karousel) | 构建好的 KWin 滚动平铺脚本包（0.18，GPLv3） |
-| `kde/tiledmenu/` | [nirwin81/plasma-applet-tiledmenu-prime](https://github.com/nirwin81/plasma-applet-tiledmenu-prime) | 弹窗式 Tiled Menu 包（1.3.0，GPL-2.0+）；布局见 `tile-layout.json` |
+| `kde/tiledmenu/` | [nirwin81/plasma-applet-tiledmenu-prime](https://github.com/nirwin81/plasma-applet-tiledmenu-prime) | 弹窗式 Tiled Menu 包（1.3.0，GPL-2.0+）；布局见 `tile-layout.json`，配置快照见 `settings.conf` |
+
+## 文档入口
+
+- 当前值、问题和结论：[`TROUBLESHOOTING.md`](TROUBLESHOOTING.md)
+- 面板布局：[`kde/panel-layout.md`](kde/panel-layout.md)
+- Karousel 日常键：[`kwin/CHEATSHEET.md`](kwin/CHEATSHEET.md)
+- fcitx5 白色候选窗：[`fcitx5/README.md`](fcitx5/README.md)
 
 ## 许可
 

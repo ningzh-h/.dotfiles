@@ -53,6 +53,7 @@ npm install -g tree-sitter-cli@0.25.10
 ./install.sh --no-starship   # 不装 Starship 配置
 ./install.sh --no-karousel    # 不装 KWin 平铺
 ./install.sh --no-panel       # 不改底部面板
+./install.sh --no-tiledmenu   # 不改 Tiled Menu
 ./install.sh --no-kvantum     # 不启用 Qt 应用玻璃
 ```
 
@@ -155,7 +156,7 @@ leader 是空格。
 
 - Catppuccin Frappé，透明背景、圆角浮窗、`winblend=8`
 - 不启用动画，`smoothscroll=false`
-- 终端真正的毛玻璃来自 Konsole 的 `Opacity=0.85` + `Blur=true`；Neovim 只做透明，不做真实模糊
+- 终端真正的毛玻璃来自 Konsole 的 `Opacity=0.75` + `Blur=true`；Neovim 只做透明，不做真实模糊
 
 ### 维护
 
@@ -179,21 +180,30 @@ leader 是空格。
 
 ## KDE / 终端 ricing
 
+先看 [Ricing 踩坑记录](ricing/TROUBLESHOOTING.md)：透明、面板、Tiled Menu、Karousel、Rime 的实际问题和结论都在那里。
+
 ```text
 ricing/
-├── kde/CatppuccinFrappeBlue.colors
-├── konsole/{catppuccin-frappe-transparent.colorscheme,ning.profile}
-├── fcitx5/{classicui.conf,catppuccin-frappe-blue/}
-├── yakuake/org.kde.yakuake.desktop
-├── starship/starship.toml
-├── zen/{userChrome.css,userContent.css,zen-logo-frappe.svg}
-└── kwin/{CHEATSHEET.md,karousel/{README.md,LICENSE,package/}}
+├── README.md                  # 资产表、来源、维护约定
+├── TROUBLESHOOTING.md         # 这一轮踩过的坑与结论
+├── kde/                       # 配色、面板、Tiled Menu
+│   ├── README.md
+│   ├── CatppuccinFrappeBlue.colors
+│   ├── panel-dock.conf / panel-right.conf / panel-layout.md
+│   ├── apply-panel-dock.py
+│   └── tiledmenu/             # 包 + settings.conf + tile-layout.json
+├── konsole/                   # 透明方案 + ning.profile
+├── fcitx5/                    # 皮肤、classicui、autostart、白色候选窗说明
+├── yakuake/                   # 自启 desktop
+├── starship/                  # 提示符
+├── zen/                       # Flatpak Zen 主题
+└── kwin/                      # Karousel 包、README、CHEATSHEET、快捷键脚本
 ```
 
 - **KDE**：只换全局配色，Breeze 窗口装饰、图标、光标、壁纸都不动，方便随时回退。
 - **Konsole / Yakuake**：同一套 Frappé 半透明方案，Yakuake 复用 `ning.profile`；install.sh 会写入 `~/.config/autostart/org.kde.yakuake.desktop`，登录后自动拉起。
 - **Starship**：Catppuccin Powerline 预设，palette 改为 `catppuccin_frappe`；只追加带标记的初始化块到 `.bashrc`。
-- **Rime/fcitx5**：只换 fcitx5 Classic UI 皮肤与候选框样式，不改 rime-ice 词库、不改 `page_size=9`。
+- **Rime/fcitx5**：皮肤文件已放好，但当前 Wayland 下候选窗是 fcitx5-qt 客户端侧面板，**白色候选窗无法用 classicui 主题改**（已验证 `default-dark` 也一样）；详见 [`ricing/fcitx5/README.md`](ricing/fcitx5/README.md) 和踩坑记录。终端默认英文由 `ActiveByDefault=False` + `.bashrc` 标记块保证。
 - **Zen**：复制 userChrome/userContent 到当前 profile 的 `chrome/`，并设置 `toolkit.legacyUserProfileCustomizations.stylesheets`。
 - **Zed**：保持你现有配置，不改主题与键位。
 
@@ -202,6 +212,7 @@ ricing/
 当前是**极简底部 Dock + 右侧自动隐藏系统栏**，不加上顶栏。
 
 - 底栏只放 Tiled Menu 按钮和 Quicklaunch 固定应用（Konsole/Zed/Zen/Dolphin/Kate/Neovim）；Pager、任务管理器、Show Desktop、系统托盘、数字时钟都已移走。底栏 Fit content、居中、Auto Hide、Translucent，厚度 54px。
+- Quicklaunch 普通模式拖不动图标是正常的：要右键底栏进入编辑模式，或右键 Quicklaunch → “编辑启动器”里排序。`launcherUrls` 必须用 `file:///...desktop`，用 `applications:` 会变成通用文档图标。
 - 右侧竖栏放数字时钟 + 系统托盘（网络/声音/蓝牙/亮度/输入法/通知），厚度 48px、长度 600px、Auto Hide、Translucent；鼠标碰右边缘滑出，没有快捷键。
 - 运行中的窗口不显示在底栏，用 `Alt+Tab` 或 `Meta` 打开 Tiled Menu。
 - 细节和复现步骤见 [`ricing/kde/panel-layout.md`](ricing/kde/panel-layout.md)。
@@ -210,7 +221,7 @@ ricing/
 ## 启动器（Tiled Menu）
 
 把 Kickoff 换成了 Tiled Menu Prime（Windows 10 大磁贴、弹窗式、支持 `Meta` 直接打开）。
-插件包在 `ricing/kde/tiledmenu/`，本机当前是 11 个磁贴（Konsole/Zed/Zen/Dolphin/Kate/Neovim + QQ/微信/腾讯文档/设置/系统监视器），布局快照在 `ricing/kde/tiledmenu/tile-layout.json`。安装：
+插件包在 `ricing/kde/tiledmenu/`，本机当前是 11 个磁贴（Konsole/Zed/Zen/Dolphin/Kate/Neovim + QQ/微信/腾讯文档/设置/系统监视器），布局快照在 `ricing/kde/tiledmenu/tile-layout.json`，其他配置快照在 `settings.conf`。安装：
 
 ```bash
 kpackagetool6 --type Plasma/Applet --install ricing/kde/tiledmenu/package
@@ -221,6 +232,8 @@ kpackagetool6 --type Plasma/Applet --install ricing/kde/tiledmenu/package
 它是 Plasma QML 弹窗，**不走 Kvantum**；背景/侧栏跟随 Plasma 颜色，tile 透明由
 `defaultTileTransparent=true` 控制。想看搜索框时点弹窗侧栏的搜索按钮（`TilesOnly` 视图会隐藏输入框）。
 
+替换 Kickoff 时不要直接 `plasmashell --replace`：改 applet 后可能触发 Plasmashell 退出，用 `systemctl --user restart plasma-plasmashell.service` 恢复；先备份 `plasma-org.kde.plasma.desktop-appletsrc`。完整坑见 [`TROUBLESHOOTING.md`](ricing/TROUBLESHOOTING.md)。
+
 Kvantum 主题已放在 `ricing/kvantum/`，但引擎需要手动装：
 
 ```bash
@@ -228,7 +241,7 @@ sudo apt install qt-style-kvantum qt-style-kvantum-themes
 ./install.sh --no-kde --no-konsole --no-yakuake --no-rime --no-zen --no-starship --no-karousel --no-panel
 ```
 
-装完注销重登，Qt 应用才会用半透明主题；撤销把 `widgetStyle` 改回 `Breeze`。
+主题里 `reduce_window_opacity=30`、`transparent_dolphin_view=true`；装完注销重登，Qt 应用才会用半透明主题；撤销把 `widgetStyle` 改回 `Breeze`。Tiled Menu/Plasma 弹窗不走 Kvantum。
 
 ## KWin 平铺（Karousel）
 
@@ -260,22 +273,23 @@ sudo apt install qml6-module-org-kde-notifications
 
 ### Konsole / Yakuake / Dolphin 为什么还是实的
 
-- Konsole/Yakuake：`[General] Opacity=0.85`、`Blur=true`；旧窗口不会自动换，**新开 Konsole 窗口**或重启 Yakuake 才看得到。若还不行，在 Konsole 的 Profile → Appearance 里确认 Color scheme 是 `catppuccin-frappe-transparent`，并勾选 Blur background。
+- Konsole/Yakuake：`[General] Opacity=0.75`、`Blur=true`；旧窗口不会自动换，**新开 Konsole 窗口**或重启 Yakuake 才看得到。若还不行，在 Konsole 的 Profile → Appearance 里确认 Color scheme 是 `catppuccin-frappe-transparent`，并勾选 Blur background。
 - Dolphin/Qt：Kvantum 主题必须显式开启 `translucent_windows=true`、`blurring=true`；Dolphin 还要 `transparent_dolphin_view=true`（已加）。改完重新 `kvantummanager --set catppuccin-frappe-blue`，并重开 Dolphin。Qt 样式要**注销重登**才完全换掉；已有窗口不会变。
 - KWin 的 blur effect 已加载；Tiled Menu 是 Plasma QML，自己的 alpha，不是 Kvantum。
 
 ## 透明与毛玻璃
 
-- Konsole 方案里 `[General] Opacity=0.85`、`Blur=true`，KWin 的 blur effect 已加载；已经打开的旧 Konsole 窗口不会自动换 profile，新开窗口或手动切到 `ning` 才生效。
+- Konsole 方案里 `[General] Opacity=0.75`、`Blur=true`，KWin 的 blur effect 已加载；已经打开的旧 Konsole 窗口不会自动换 profile，新开窗口或手动切到 `ning` 才生效。
 - Neovim 的 `transparent_background=true` 只是把背景变透明，真正模糊来自 Konsole + KWin；它不会让编辑器本身产生毛玻璃。
 - 这不是 KDE 全局主题决定的。全局主题只管窗口装饰/配色；当前仍保留 Breeze 装饰。若要所有 Qt 窗口都毛玻璃，需要额外引入 Kvantum 或半透明全局主题，属于下一阶段。
 
 ## Rime / fcitx5
 
-- 只改 fcitx5 Classic UI 皮肤和候选框，不碰 rime-ice 词库与 `page_size=9`。
-- 装完必须执行 `fcitx5 -r`（或注销重登）；候选框字体是 `Noto Sans CJK SC 13`，圆角面板来自 `panel.svg`。如果仍觉得变化不明显，可以在 fcitx5 配置里确认主题名是 `catppuccin-frappe-blue`。
-- `ShareInputState=Program` 让每个程序独立记忆输入状态；但 `ActiveByDefault=True` 会在重启后让 Konsole 又回到中文。install.sh 现在会在 `.bashrc` 追加一小段（带 `dotfiles terminal input english` 标记）：每个新 shell 启动时执行 `fcitx5-remote -c`，所以终端默认英文；浏览器/聊天仍保持中文，需要中文时在终端按 `Ctrl+Space`。
-- 如果之后不想要这个行为，删掉 `.bashrc` 里那 5 行标记块即可；不会影响其他程序。
+- 皮肤与 `classicui.conf` 已装，但**白色候选窗不是 classicui**：试过 `default-dark` 仍白；去掉 `QT_IM_MODULE` 会让 Konsole 切不了输入法。当前接受白色，功能优先；不要再改 `theme.conf` 试图染白窗。
+- `ActiveByDefault=False`，`.bashrc` 有带标记的重试块，每个新 shell 执行 `fcitx5-remote -c`，所以终端默认英文；浏览器/聊天保持自己的状态，终端要中文按 `Ctrl+Space`。
+- 自动启动用 `fcitx5 -d --replace --disable=kimpanel --ui=classicui`；`[Addon/Kimpanel] Enabled=False` 不保证阻止加载。
+- 不动 rime-ice 词库与 `page_size=9`。
+- 详见 [`ricing/fcitx5/README.md`](ricing/fcitx5/README.md) 与 [`TROUBLESHOOTING.md`](ricing/TROUBLESHOOTING.md)。
 
 ## 腾讯文档 / KWallet 弹窗
 

@@ -1,6 +1,6 @@
 # KDE 面板 / 玻璃层
 
-当前策略：**单条底部面板**，不加上顶栏。
+当前策略：**单条底部 Dock + 右侧自动隐藏系统栏**，不加上顶栏。
 
 ## 面板 Dock 化（已应用）
 
@@ -28,10 +28,21 @@
 
 如果 Auto Hide 让你觉得“看不到时间/任务”，优先切 Dodge Windows；仍然不满足再考虑顶栏。
 
+## 面板 / 启动器踩坑
+
+- 底栏现在是 **Quicklaunch（固定应用）**，不是 Task Manager；运行中的窗口不会出现在底栏，这是设计选择。
+- Quicklaunch 图标要排序，必须右键底栏 → **Enter Edit Mode**，或右键 → “编辑启动器”；普通模式拖不动。
+- `launcherUrls` 用 `file:///...desktop`；`applications:` 前缀会变成通用文档图标。
+- Tiled Menu 替换 Kickoff 后若 Plasmashell 退出，用 `systemctl --user restart plasma-plasmashell.service`；不要反复 `plasmashell --replace`。
+- 右侧 Panel 27 的 `height` 是厚度，`length` 是长度；`panelLengthMode=2` 才是固定长度。
+- 本机 applet/panel id 不要复制到另一台机器；复现按 [panel-layout.md](panel-layout.md)。
+
+完整问题与解决：[`../TROUBLESHOOTING.md`](../TROUBLESHOOTING.md)。
+
 ## Kvantum（Qt 应用玻璃）
 
 见 [../kvantum/README.md](../kvantum/README.md)。它只改 Qt 应用背景，不改面板；
-面板的半透明来自 `panelOpacity=2` + KWin Blur。
+面板的半透明来自 `panelOpacity=2` + KWin Blur。Tiled Menu 是 Plasma QML，也不走 Kvantum。
 
 ## 还没做
 

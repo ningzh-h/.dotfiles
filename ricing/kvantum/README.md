@@ -25,6 +25,21 @@ kwriteconfig6 --file ~/.config/kdeglobals --group General --key widgetStyle kvan
 ```
 
 注销/重登后生效；先在 Kvantum Manager 里预览，避免直接改全局 style 后不喜欢。
+
+当前主题关键值：
+
+```ini
+translucent_windows=true
+blurring=true
+reduce_window_opacity=30
+transparent_dolphin_view=true
+```
+
+- `reduce_window_opacity=30` 比 18 明显；太透可降回 20–25。
+- Dolphin 只开 `translucent_windows` 仍可能实心，必须 `transparent_dolphin_view=true`。
+- 只对 Qt 应用生效；**Plasma 面板、Tiled Menu、GTK/Electron 不走它**。
+- 已有窗口不会变；`kvantummanager --set` 后重开应用，必要时注销。
+- 撤销：`kdeglobals widgetStyle` 改回 `Breeze`，或删 `~/.config/Kvantum/catppuccin-frappe-blue`。
 需要撤销：把 `widgetStyle` 改回 Breeze，或删除 `~/.config/Kvantum/catppuccin-frappe-blue`。
 
 上游：https://github.com/catppuccin/kvantum ，MIT。
