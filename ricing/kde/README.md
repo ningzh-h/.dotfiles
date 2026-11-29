@@ -49,3 +49,7 @@
 - 顶栏（当前没有，也建议暂不加）
 - Panel Colorizer 自定义面板背景（原生 Translucent 已够用时可跳过）
 - Klassy 标题栏透明/模糊（会动窗口装饰，且有全屏 direct scanout 风险）
+
+## Dolphin 整窗透明
+
+Kvantum 在 Qt6/Wayland 下无法让 Dolphin 整窗透出壁纸；使用 `kwin-dolphin-opacity.conf`（KWin Window Rule，60% 不透明度）作为实际方案。安装后 `qdbus6 org.kde.KWin /KWin reconfigure`，重开 Dolphin。

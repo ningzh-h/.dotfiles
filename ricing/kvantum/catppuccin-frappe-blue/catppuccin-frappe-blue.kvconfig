@@ -66,7 +66,7 @@ hide_combo_checkboxes=false
 intensity=1.00
 no_inactiveness=false
 reduce_menu_opacity=0
-reduce_window_opacity=45
+reduce_window_opacity=60
 saturation=1.00
 shadowless_popup=false
 transient_groove=false
@@ -463,7 +463,7 @@ centered_forms=false
 kinetic_scrolling=false
 middle_click_scroll=false
 no_selection_tint=true
-noninteger_translucency=false
+noninteger_translucency=true
 style_vertical_toolbars=false
 blur_only_active_window=false
 

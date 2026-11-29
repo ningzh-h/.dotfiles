@@ -31,11 +31,11 @@ kwriteconfig6 --file ~/.config/kdeglobals --group General --key widgetStyle kvan
 ```ini
 translucent_windows=true
 blurring=true
-reduce_window_opacity=45
+reduce_window_opacity=60
 transparent_dolphin_view=true
 ```
 
-- `reduce_window_opacity=45` 比 18 明显；太透可降回 20–25。
+- `reduce_window_opacity=60` 比 18 明显；太透可降回 20–25。
 - Dolphin 只开 `translucent_windows` 仍可能实心，必须 `transparent_dolphin_view=true`。
 - 只对 Qt 应用生效；**Plasma 面板、Tiled Menu、GTK/Electron 不走它**。
 - 已有窗口不会变；`kvantummanager --set` 后重开应用，必要时注销。
@@ -43,3 +43,17 @@ transparent_dolphin_view=true
 需要撤销：把 `widgetStyle` 改回 Breeze，或删除 `~/.config/Kvantum/catppuccin-frappe-blue`。
 
 上游：https://github.com/catppuccin/kvantum ，MIT。
+
+## Dolphin 整窗透明（重要）
+
+本机是 KDE Wayland + 150% 缩放。Kvantum 1.1.5 在 Qt6/Wayland 下即使设置
+`translucent_windows=true`、`reduce_window_opacity=60`、`noninteger_translucency=true`，
+Dolphin/Kate 的整窗仍可能看起来实心；这是 Kvantum 只给窗口背景加 alpha、而 Qt6 窗口表面未走 ARGB 的限制。
+
+真正让 Dolphin 整窗透出壁纸的是 **KWin Window Rule**：
+
+- `ricing/kde/kwin-dolphin-opacity.conf`
+- `opacityactive/opacityinactive=60`，`*rule=2`（Force），`wmclassmatch=2`（substring，匹配 dolphin）
+- 应用到 `~/.config/kwinrulesrc` 后 `qdbus6 org.kde.KWin /KWin reconfigure`，重开 Dolphin。
+
+这个方案是整窗透明度，不是真模糊；标准 KWin blur 不会自动给强制透明的窗口加模糊。要毛玻璃需要另装 Force Blur 类 KWin effect。
