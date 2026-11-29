@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Konsole 透明 | `Opacity=0.75`、`Blur=true` | `ricing/konsole/catppuccin-frappe-transparent.colorscheme` |
 | Konsole 配置 | `ning.profile`，`LineSpacing=0`、`TerminalMargin=0` | `ricing/konsole/ning.profile` |
-| Kvantum | `translucent_windows=true`、`blurring=true`、`reduce_window_opacity=60`、`transparent_dolphin_view=true` | `ricing/kvantum/catppuccin-frappe-blue/` |
+| Kvantum | `translucent_windows=true`、`blurring=true`、`reduce_window_opacity=40`、`transparent_dolphin_view=true` | `ricing/kvantum/catppuccin-frappe-blue/` |
 | 底栏 Panel 2 | 54px，Fit content、居中、Auto Hide、Translucent，仅 Tiled Menu + Quicklaunch | `ricing/kde/panel-dock.conf` |
 | 右侧 Panel 27 | 48px，右侧，Auto Hide，时钟 + 托盘 | `ricing/kde/panel-right.conf` |
 | Tiled Menu | 11 个磁贴，`sidebarBackgroundColor=#B0303446`，透明 tile | `ricing/kde/tiledmenu/settings.conf`、`tile-layout.json` |
@@ -56,7 +56,7 @@ kvantummanager --set catppuccin-frappe-blue
 ```ini
 translucent_windows=true
 blurring=true
-reduce_window_opacity=60
+reduce_window_opacity=40
 transparent_dolphin_view=true
 ```
 
@@ -99,7 +99,7 @@ file:///var/lib/flatpak/exports/share/applications/app.zen_browser.zen.desktop
 
 ### 2.4 右侧栏的长度 / 厚度
 
-右侧面板的 `height` 是**厚度**（横向宽度），`length` 是竖向长度；当前 `height=48`、`length=600`、`lengthMode=custom`。
+右侧面板的 `height` 是**厚度**（横向宽度），`length` 是竖向长度；当前 `height=48`、`length=400`、`lengthMode=custom`。
 `panelLengthMode=1` 是 Fit content；右侧栏用 `2`（Custom）才固定 600。
 鼠标碰右边缘滑出；Plasma 没有原生“快捷键呼出面板”，要纯键盘得另写 KWin script，当前没做。
 
@@ -288,7 +288,7 @@ Exec=sh -c "sleep 12; exec /opt/QQ/qq"
 
 ## Dolphin 整窗透明为什么不用 Kvantum
 
-- 本机 KDE Wayland + 150% 缩放；Kvantum 1.1.5 的 `reduce_window_opacity=60` 只把窗口背景画成 alpha，Qt6 窗口表面没有真正 ARGB，Dolphin/Kate 看起来仍然实心。
+- 本机 KDE Wayland + 150% 缩放；Kvantum 1.1.5 的 `reduce_window_opacity=40` 只把窗口背景画成 alpha，Qt6 窗口表面没有真正 ARGB，Dolphin/Kate 看起来仍然实心。
 - 改 `noninteger_translucency=true` 也没有解决。
-- 用 KWin Window Rule：`ricing/kde/kwin-dolphin-opacity.conf`，`opacityactive=60` + `opacityactiverule=2` + `wmclassmatch=2`；重载后重开 Dolphin。整窗透明，但没有 KWin 模糊。
+- 用 KWin Window Rule：`ricing/kde/kwin-dolphin-opacity.conf`，`opacityactive=40` + `opacityactiverule=2` + `wmclassmatch=2`；重载后重开 Dolphin。整窗透明，但没有 KWin 模糊。
 - 如果要毛玻璃，需装 Force Blur KWin effect；不要同时叠 Kvantum 和规则到不同透明度，容易过透。

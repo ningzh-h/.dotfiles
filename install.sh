@@ -3,6 +3,7 @@
 # 用法：./install.sh [--dry-run] [--restore <backup>] [--no-kde] [--no-konsole]
 #                    [--no-yakuake] [--no-rime] [--no-zen] [--no-starship] [--no-karousel]
 #                    [--no-panel] [--no-kvantum] [--no-tiledmenu] [--no-modern]
+#                    [--no-dolphin-opacity]
 set -euo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,6 +20,7 @@ DO_PANEL=1
 DO_KVANTUM=1
 DO_TILEDMENU=1
 DO_MODERN=1
+DO_DOLPHIN_OPACITY=1
 BACKUP_ROOT=""
 
 usage() {
@@ -153,6 +155,7 @@ while (($#)); do
     --no-kvantum) DO_KVANTUM=0 ;;
     --no-tiledmenu) DO_TILEDMENU=0 ;;
     --no-modern) DO_MODERN=0 ;;
+    --no-dolphin-opacity) DO_DOLPHIN_OPACITY=0 ;;
     -h|--help) usage; exit 0 ;;
     *) say "未知参数：$1"; usage; exit 1 ;;
   esac
@@ -419,6 +422,10 @@ say "  - 如果还没装：sudo apt install starship yakuake qml6-module-org-kde
 say "  - 回滚：./install.sh --restore $BACKUP_ROOT"
 
 # --- Modern Flat（壁纸/字体/图标/光标/锁屏/GTK/splash） ------------------
+if ((DO_DOLPHIN_OPACITY)) && [[ -x $REPO_ROOT/ricing/kde/apply-dolphin-opacity.sh ]]; then
+  run "$REPO_ROOT/ricing/kde/apply-dolphin-opacity.sh"
+fi
+
 if ((DO_MODERN)) && [[ -x $REPO_ROOT/ricing/apply-modern-flat.sh ]]; then
   args=()
   ((DRY_RUN)) && args+=(--dry-run)

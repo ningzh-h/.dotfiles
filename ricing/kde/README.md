@@ -52,4 +52,4 @@
 
 ## Dolphin 整窗透明
 
-Kvantum 在 Qt6/Wayland 下无法让 Dolphin 整窗透出壁纸；使用 `kwin-dolphin-opacity.conf`（KWin Window Rule，60% 不透明度）作为实际方案。安装后 `qdbus6 org.kde.KWin /KWin reconfigure`，重开 Dolphin。
+Kvantum 在 Qt6/Wayland 下无法让 Dolphin 整窗透出壁纸；使用 `kwin-dolphin-opacity.conf`（KWin Window Rule，40% 不透明度）作为实际方案。安装后 `qdbus6 org.kde.KWin /KWin reconfigure`，重开 Dolphin。
