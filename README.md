@@ -318,11 +318,21 @@ sudo apt install qml6-module-org-kde-notifications
 - 已把 `~/.config/autostart/tencentdocs-*.desktop` 改名为 `.disabled-<时间>`，避免开机时由它触发弹窗；如果应用内部还有“开机启动”开关，也请在应用设置里关掉。手动打开腾讯文档时仍可能弹一次。
 - KWallet 密码与登录密码不一致、或 PAM 没配置自动解锁时才会弹。要彻底消除，可在 KWallet Manager 里把钱包密码改成登录密码（或使用 PAM 自动解锁）；不建议为了一个应用禁用整个 KWallet。钱包本身没有丢，`~/.local/share/kwalletd/kdewallet.kwl` 还在。
 
+## Ricing 记录
+
+这套配置是怎么一步步变成现在这样的，写在 [`docs/`](docs/README.md)：
+
+1. [先划分角色，再选工具：NeoVim 与 Vim 的重构](docs/01-editor-layer.md)
+2. [玻璃不是一种颜色：终端、Dock 与 KDE 视觉层](docs/02-terminal-and-glass.md)
+3. [从编辑器到登录界面：Shell、输入法、浏览器与系统外观](docs/03-desktop-shell-and-login.md)
+4. [Ricing 的工程化：分层、回滚与踩坑记录](docs/04-engineering-and-pitfalls.md)
+
+文章讲“为什么这样选”，具体值以 `ricing/` 和脚本为准；公开内容已去掉用户名、主机名、账号、私有路径与个人壁纸。
+
 ## 后续
 
-- 壁纸、光标、图标、全量 KDE 全局主题暂不纳入，避免一次改太多。
-- 所有 ricing 资产都放在 `ricing/`，方便以后整体替换或单独回退。
-- README 会随配置一起维护；竣工后再整理提交信息放回 GitHub。
+- 视觉资产（壁纸、图标、光标、字体、Kvantum、GTK、splash、SDDM、锁屏）都在 `ricing/`，可整体替换或单独回退。
+- README 和 `docs/` 会随配置一起维护。
 
 ### 参考
 
