@@ -31,11 +31,11 @@ kwriteconfig6 --file ~/.config/kdeglobals --group General --key widgetStyle kvan
 ```ini
 translucent_windows=true
 blurring=true
-reduce_window_opacity=30
+reduce_window_opacity=45
 transparent_dolphin_view=true
 ```
 
-- `reduce_window_opacity=30` 比 18 明显；太透可降回 20–25。
+- `reduce_window_opacity=45` 比 18 明显；太透可降回 20–25。
 - Dolphin 只开 `translucent_windows` 仍可能实心，必须 `transparent_dolphin_view=true`。
 - 只对 Qt 应用生效；**Plasma 面板、Tiled Menu、GTK/Electron 不走它**。
 - 已有窗口不会变；`kvantummanager --set` 后重开应用，必要时注销。

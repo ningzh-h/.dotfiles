@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Konsole 透明 | `Opacity=0.75`、`Blur=true` | `ricing/konsole/catppuccin-frappe-transparent.colorscheme` |
 | Konsole 配置 | `ning.profile`，`LineSpacing=0`、`TerminalMargin=0` | `ricing/konsole/ning.profile` |
-| Kvantum | `translucent_windows=true`、`blurring=true`、`reduce_window_opacity=30`、`transparent_dolphin_view=true` | `ricing/kvantum/catppuccin-frappe-blue/` |
+| Kvantum | `translucent_windows=true`、`blurring=true`、`reduce_window_opacity=45`、`transparent_dolphin_view=true` | `ricing/kvantum/catppuccin-frappe-blue/` |
 | 底栏 Panel 2 | 54px，Fit content、居中、Auto Hide、Translucent，仅 Tiled Menu + Quicklaunch | `ricing/kde/panel-dock.conf` |
 | 右侧 Panel 27 | 48px，右侧，Auto Hide，时钟 + 托盘 | `ricing/kde/panel-right.conf` |
 | Tiled Menu | 11 个磁贴，`sidebarBackgroundColor=#B0303446`，透明 tile | `ricing/kde/tiledmenu/settings.conf`、`tile-layout.json` |
@@ -56,7 +56,7 @@ kvantummanager --set catppuccin-frappe-blue
 ```ini
 translucent_windows=true
 blurring=true
-reduce_window_opacity=30
+reduce_window_opacity=45
 transparent_dolphin_view=true
 ```
 
