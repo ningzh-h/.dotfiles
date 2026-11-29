@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 Dolphin 整窗 40% 透明规则合并进 ~/.config/kwinrulesrc。
+# 把 Dolphin 整窗 80% 透明（KWin opacity=20）规则合并进 ~/.config/kwinrulesrc。
 # 用户级，无需 sudo；--dry-run 只打印不写入。
 set -euo pipefail
 
@@ -19,9 +19,9 @@ lines = text.splitlines()
 # 找到/更新 Dolphin 规则
 want = {
     "Description": "Dolphin translucency",
-    "opacityactive": "40",
+    "opacityactive": "20",
     "opacityactiverule": "2",
-    "opacityinactive": "40",
+    "opacityinactive": "20",
     "opacityinactiverule": "2",
     "types": "1",
     "wmclass": "dolphin",
