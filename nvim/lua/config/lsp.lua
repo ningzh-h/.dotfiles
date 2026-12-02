@@ -20,6 +20,18 @@ local extra_paths = {
   vim.fn.expand("~/.cargo/bin"),
   vim.fn.stdpath("data") .. "/mason/bin",
 }
+
+-- Mason 里的 ts_ls / cssls / html / jsonls / astro-ls 都是 node 脚本的
+-- 启动器。从桌面启动的 Neovim 往往拿不到 nvm 的 node，所以这里补一条：
+-- 只有在 PATH 里找不到 node 时，才去 ~/.nvm 里挑最新版本。
+if vim.fn.executable("node") == 0 then
+  local vers = vim.fn.glob("~/.nvm/versions/node/*", false, true)
+  if #vers > 0 then
+    table.sort(vers)
+    table.insert(extra_paths, vers[#vers] .. "/bin")
+  end
+end
+
 for _, dir in ipairs(extra_paths) do
   if vim.fn.isdirectory(dir) == 1 and not vim.env.PATH:find(dir, 1, true) then
     vim.env.PATH = dir .. ":" .. vim.env.PATH
