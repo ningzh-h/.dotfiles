@@ -137,12 +137,17 @@ nvim/
 
 - Python：pyright + ruff（只做诊断，不做格式化）
 - Web：ts_ls、cssls、html、jsonls、bashls
+- Astro：astro-ls（配合 ts_ls，需要项目里或全局有 TypeScript）
+- LaTeX / BibTeX：texlab（`latexmk` 已装，texlab 可直接编译）
+- Rust：rust-analyzer（要求 `cargo` 在 PATH 中；工具链装在 `~/.cargo/bin` 也能识别）
+- C / C++：clangd（靠项目根的 `compile_commands.json` 得到精确跳转，没有也能做基础补全）
 - Lua / VimScript：lua_ls、vimls
 - Flutter：装了 `dart` 后可执行文件存在时自动启用 dartls；未装则保持休眠
 - Markdown：treesitter + render-markdown
 - CSV/TSV：rainbow_csv
 
 LSP 由 Mason 安装。首次打开对应文件后可在 `:Mason` 里查看/补装；网络不好时按 `R` 重试，不影响编辑器启动。
+Rust 的 `rust-analyzer` 用 Mason 的独立二进制，优先于 `~/.cargo/bin` 里的 rustup 代理。
 
 ### 常用键位
 

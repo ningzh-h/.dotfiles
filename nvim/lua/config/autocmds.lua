@@ -19,7 +19,7 @@ vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "BufEnter" }, {
 
 vim.api.nvim_create_autocmd("FileType", {
   group = aug,
-  pattern = { "javascript", "typescript", "tsx", "html", "css", "json", "yaml", "dart" },
+  pattern = { "javascript", "typescript", "tsx", "html", "css", "json", "yaml", "dart", "astro", "tex", "bib" },
   callback = function()
     vim.opt_local.tabstop = 2
     vim.opt_local.softtabstop = 2
@@ -30,7 +30,7 @@ vim.api.nvim_create_autocmd("FileType", {
 
 vim.api.nvim_create_autocmd("FileType", {
   group = aug,
-  pattern = { "python", "lua", "sh", "vim" },
+  pattern = { "python", "lua", "sh", "vim", "rust", "c", "cpp" },
   callback = function()
     vim.opt_local.tabstop = 4
     vim.opt_local.softtabstop = 4

@@ -8,12 +8,22 @@ vim.diagnostic.config({
   float = { border = "rounded", source = true },
 })
 
--- Mason 的 bin 目录是 LSP 可执行文件的实际位置。Mason 本身是懒加载的
--- （cmd/event），但 vim.lsp.enable 在启动时就会检查 cmd，所以这里提前把
--- 目录加入 PATH，避免 checkhealth 误报 “not executable”。
-local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
-if vim.fn.isdirectory(mason_bin) == 1 and not vim.env.PATH:find(mason_bin, 1, true) then
-  vim.env.PATH = mason_bin .. ":" .. vim.env.PATH
+-- LSP 可执行文件的查找路径。Mason 本身是懒加载的（cmd/event），但
+-- vim.lsp.enable 在启动时就会检查 cmd，所以这里提前加入 PATH，避免
+-- checkhealth 误报 “not executable”。
+-- 另外补上 ~/.cargo/bin：Rust 工具链和 rust-analyzer 常装在这里，
+-- 而 Neovim 从桌面启动时通常没有宿主的 shell PATH。
+-- 注意顺序：靠后的 prepend 会排在更前面。Mason 放最后，让
+-- rust-analyzer / texlab 等优先用 Mason 的独立二进制；~/.cargo/bin
+-- 里的 rust-analyzer 只是 rustup 的代理，没装组件时会直接报错。
+local extra_paths = {
+  vim.fn.expand("~/.cargo/bin"),
+  vim.fn.stdpath("data") .. "/mason/bin",
+}
+for _, dir in ipairs(extra_paths) do
+  if vim.fn.isdirectory(dir) == 1 and not vim.env.PATH:find(dir, 1, true) then
+    vim.env.PATH = dir .. ":" .. vim.env.PATH
+  end
 end
 
 local servers = {
@@ -26,11 +36,18 @@ local servers = {
   "jsonls",
   "bashls",
   "vimls",
+  "texlab",
+  "clangd",
+  "astro",
 }
 
--- Flutter SDK 未安装时不启用 dartls；装好后自动加入。
+-- 按工具链是否存在决定是否启用：缺 SDK 时不报错，装好后自动接上。
+-- dartls 需要 Flutter/Dart SDK；rust_analyzer 的 root_dir 逻辑要求 cargo。
 if vim.fn.executable("dart") == 1 then
   table.insert(servers, "dartls")
+end
+if vim.fn.executable("cargo") == 1 then
+  table.insert(servers, "rust_analyzer")
 end
 
 vim.lsp.config("lua_ls", {
@@ -62,6 +79,39 @@ vim.lsp.config("ruff", {
       lineLength = 120,
     },
   },
+})
+
+vim.lsp.config("texlab", {
+  settings = {
+    texlab = {
+      build = {
+        executable = "latexmk",
+        args = { "-pdf", "-interaction=nonstopmode", "-synctex=1", "%f" },
+        forwardSearchAfter = false,
+        onSave = false,
+      },
+      chktex = { onOpenAndSave = false, onEdit = false },
+      diagnosticsDelay = 300,
+    },
+  },
+})
+
+vim.lsp.config("rust_analyzer", {
+  settings = {
+    ["rust-analyzer"] = {
+      cargo = { allFeatures = true },
+      checkOnSave = false,
+      inlayHints = {
+        bindingModeHints = { enable = false },
+        closureReturnTypeHints = { enable = "never" },
+        lifetimeElisionHints = { enable = "never" },
+      },
+    },
+  },
+})
+
+vim.lsp.config("clangd", {
+  settings = {}, -- clangd 靠 compile_commands.json，不需要额外设置
 })
 
 vim.lsp.enable(servers)
