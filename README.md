@@ -73,11 +73,19 @@ sudo bash ricing/sddm/install-sddm.sh
 ```vim
 :Lazy sync
 :Lazy load nvim-treesitter
-:TSInstall python lua vim vimdoc bash javascript typescript tsx html css json yaml markdown markdown_inline dart
+:TSInstall python lua vim vimdoc bash javascript typescript tsx html css json yaml markdown markdown_inline dart latex bibtex astro rust c cpp
 :Mason
 ```
 
-Mason 里装 README 列出的 9 个服务器。当前机器已经装好，不需要重复执行。
+Mason 里装 README 列出的服务器（共 13 个：pyright、ruff、lua_ls、ts_ls、cssls、html、jsonls、bashls、vimls、texlab、clangd、astro、rust-analyzer；装 Flutter SDK 后自动加 dartls）。当前机器已经装好，不需要重复执行。
+
+若某个 parser 一直下载失败（`Error during download`），可以手动编译：clone 对应的 `tree-sitter-*` 仓库，然后
+
+```bash
+cc -O2 -shared -fPIC -Isrc src/parser.c -o ~/.local/share/nvim/lazy/nvim-treesitter/parser/<lang>.so
+```
+
+带扫描器的语言（如 Rust）再加一个 `src/scanner.c`。
 
 
 
